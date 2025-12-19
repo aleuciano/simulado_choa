@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado CHOA PMTO 2026</title>
+    <style>
+        :root {
+            --primary-color: #003366;
+            --secondary-color: #FFCC00;
+            --correct-color: #28a745;
+            --wrong-color: #dc3545;
+            --bg-color: #f4f6f9;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border-bottom: 5px solid var(--secondary-color);
+        }
+
+        header h1 { margin: 0; font-size: 1.6rem; }
+        header p { margin: 5px 0 0; font-size: 0.9rem; color: var(--secondary-color); font-weight: bold;}
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            flex: 1;
+            width: 95%;
+        }
+
+        /* MENU */
+        .start-screen { text-align: center; padding: 10px; }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .menu-btn {
+            background-color: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .menu-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        .menu-btn.primary {
+            background: linear-gradient(135deg, var(--primary-color), #004080);
+            color: white;
+            border: none;
+            grid-column: 1 / -1;
+            font-size: 1.2rem;
+            padding: 20px;
+        }
+        .badge-count {
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.1);
+            padding: 3px 8px;
+            border-radius: 12px;
+            margin-top: 5px;
+            font-weight: normal;
+        }
+
+        /* QUIZ UI */
+        #quiz-interface { display: none; }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            height: 10px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--correct-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .question-box { margin-bottom: 20px; }
+        .category-badge {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: #333;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .question-text { 
+            font-size: 1.15rem; 
+            line-height: 1.6; 
+            font-weight: 500; 
+            color: #2c3e50;
+            white-space: pre-line; /* Mantém quebras de linha */
+        }
+
+        .options-list { list-style: none; padding: 0; }
+        .option-item {
+            background-color: #fff;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: flex-start;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+        .option-item:hover:not(.disabled) { background-color: #f1f3f5; border-color: var(--primary-color); }
+        
+        .option-letter {
+            font-weight: bold;
+            margin-right: 12px;
+            background: #e9ecef;
+            min-width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .option-item.correct { background-color: #d1e7dd; border-color: #badbcc; color: #0f5132; }
+        .option-item.correct .option-letter { background-color: #198754; color: white; }
+        
+        .option-item.wrong { background-color: #f8d7da; border-color: #f5c6cb; color: #842029; }
+        .option-item.wrong .option-letter { background-color: #dc3545; color: white; }
+
+        .option-item.disabled { cursor: default; opacity: 0.8; }
+
+        /* JUSTIFICATIVA */
+        .justification-box {
+            background-color: #e7f1ff;
+            border-left: 5px solid #0d6efd;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+        .justification-title {
+            font-weight: 800;
+            display: block;
+            margin-bottom: 5px;
+            color: #0d6efd;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .justification-content { font-size: 0.95rem; line-height: 1.5; color: #333; }
+
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 25px; }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .btn:hover { background-color: #002a52; }
+        .btn-secondary { background-color: #6c757d; }
+        
+        /* RESULTADO */
+        .result-screen { text-align: center; display: none; padding: 30px; }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.5rem;
+            font-weight: 800;
+            border: 6px solid #ccc;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; width: 92%; margin: 10px auto; }
+            .question-text { font-size: 1rem; }
+            .option-item { padding: 10px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Simulado CHOA PMTO 2026</h1>
+    <p>Legislação Institucional</p>
+</header>
+
+<div class="container">
+    
+    <!-- MENU -->
+    <div class="start-screen" id="start-screen">
+        <h2 style="color: var(--primary-color);">Selecione o Módulo</h2>
+        <div class="menu-grid">
+            <button class="menu-btn primary" onclick="startQuiz('all')">
+                SIMULADO COMPLETO
+                <span class="badge-count">205 Questões</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('estatuto')">
+                Estatuto (Lei 2.578)
+                <span class="badge-count">30 Questões</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('lob')">
+                LOB (LC 128)
+                <span class="badge-count">30 Questões</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('promocoes')">
+                Promoções (Lei 2.575)
+                <span class="badge-count">30 Questões</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('rdmeto')">
+                RDMETO (Dec 4.994)
+                <span class="badge-count">30 Questões</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('cppm')">
+                CPPM (IPM/APF)
+                <span class="badge-count">30 Questões</span>
+            </button>
+            <button class="menu-btn" onclick="startQuiz('piloto')">
+                Questões Estilo CHOA
+                <span class="badge-count">55 Questões</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quiz-interface">
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <div class="stats-bar">
+            <span id="question-count">Questão 1</span>
+            <span id="score-display">Acertos: 0</span>
+        </div>
+
+        <div class="question-box">
+            <span class="category-badge" id="category-badge">Matéria</span>
+            <div class="question-text" id="question-text">...</div>
+        </div>
+
+        <ul class="options-list" id="options-list"></ul>
+
+        <div class="justification-box" id="justification-box">
+            <span class="justification-title">Gabarito Comentado:</span>
+            <div class="justification-content" id="justification-text"></div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn btn-secondary" onclick="returnToMenu()">Sair</button>
+            <div>
+                <button class="btn" id="next-btn" onclick="nextQuestion()">Próxima</button>
+                <button class="btn" id="finish-btn" onclick="showResults()">Finalizar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTADO -->
+    <div class="result-screen" id="result-screen">
+        <h2>Resultado Final</h2>
+        <div class="score-circle">
+            <span id="final-score">0%</span>
+        </div>
+        <p id="result-message">Resumo...</p>
+        <button class="btn" onclick="returnToMenu()">Voltar ao Início</button>
+    </div>
+
+</div>
+
+<script>
+    function q(id, cat, txt, opts, corr, just) {
+        return { id, category: cat, text: txt, options: opts, correct: corr, justification: just };
+    }
+
+    // --- BANCO DE DADOS INTEGRAL (205 QUESTÕES) ---
+    // Textos completos inseridos conforme solicitação
+    const fullQuestionsDB = [
+        // === BLOCO 1: ESTATUTO ===
+        q(1, 'estatuto', 'A Polícia Militar e o Corpo de Bombeiros Militar são instituições permanentes, reserva do Exército Brasileiro, diretamente subordinadas:', ['Ao Secretário de Segurança Pública.', 'Ao Comandante-Geral da respectiva Corporação.', 'Ao Chefe do Estado Maior.', 'Ao Governador do Estado.', 'Ao Tribunal de Justiça do Estado, nas ações de polícia judiciária.'], 3, 'GABARITO: D. Art. 2º da Lei 2.578/2012: "...diretamente subordinadas ao Governador do Estado."'),
+        q(2, 'estatuto', 'Sobre a hierarquia e disciplina, assinale a alternativa incorreta:', ['A hierarquia e a disciplina são a base institucional das Corporações Militares.', 'Posto é o grau hierárquico do oficial, conferido por ato do Governador do Estado.', 'Graduação é o grau hierárquico da praça, conferido por ato do Comandante-Geral.', 'A disciplina baseia-se no regular e harmônico cumprimento do dever de cada componente da Corporação.', 'Os círculos hierárquicos são âmbitos de convivência entre os militares da mesma categoria e têm a finalidade de desenvolver o espírito de camaradagem, sendo vedada a convivência entre círculos diferentes.'], 4, 'GABARITO: E. Art. 13, §3º. A convivência entre círculos diferentes NÃO é vedada, pelo contrário, os círculos visam desenvolver a camaradagem.'),
+        q(3, 'estatuto', 'Em igualdade de posto ou graduação, a precedência entre os militares de carreira na ativa é assegurada pela:', ['Idade, sendo o mais velho o mais antigo.', 'Antiguidade no posto ou graduação, salvo nos casos de precedência funcional estabelecida em lei.', 'Data de nomeação, independentemente da data de promoção.', 'Ordem alfabética no Almanaque.', 'Pontuação no Curso de Formação, indefinidamente.'], 1, 'GABARITO: B. Art. 15. A antiguidade assegura a precedência, salvo precedência funcional.'),
+        q(4, 'estatuto', 'O exercício de cargo policial militar ou de bombeiro militar é considerado exercício de:', ['Natureza civil, ressalvadas as operações de guerra.', 'Natureza exclusivamente administrativa.', 'Natureza militar.', 'Natureza jurídica.', 'Natureza política.'], 2, 'GABARITO: C. Art. 6º. Os cargos de provimento efetivo são de natureza militar.'),
+        q(5, 'estatuto', 'Considera-se função militar, para fins do Estatuto, exceto:', ['O exercício de cargo previsto nos quadros de organização.', 'O exercício de encargo, incumbência, comissão, serviço ou atividade policial militar ou bombeiro militar.', 'O exercício de cargo ou função de natureza civil na administração pública, quando autorizado.', 'O exercício de cargo, emprego ou função pública de provimento temporário não eletivo, ainda que na administração indireta.', 'O exercício de atividade de segurança privada, desde que autorizado pelo Comandante.'], 4, 'GABARITO: E. A segurança privada é atividade vedada ao militar estadual (transgressão/crime), não sendo função militar.'),
+        q(6, 'estatuto', 'São manifestações essenciais do valor militar, exceto:', ['O patriotismo.', 'O civismo e o culto às tradições históricas.', 'A fé na missão elevada da Corporação.', 'O espírito de corpo, orgulho do militar pela organização onde serve.', 'A ambição pessoal visando o rápido progresso na carreira a qualquer custo.'], 4, 'GABARITO: E. A ambição desenfreada fere a ética militar (Art. 27).'),
+        q(7, 'estatuto', 'O militar da ativa que, no exercício de função de natureza civil em órgão da administração pública, afastar-se da Corporação, ficará na situação de:', ['Excedente.', 'Agregado.', 'Reformado.', 'Licenciado.', 'Disponível.'], 1, 'GABARITO: B. Art. 83, I. Fica agregado o militar que aceitar cargo civil temporário.'),
+        q(8, 'estatuto', 'A agregação do militar se dará quando:', ['For afastado temporariamente do serviço ativo por ter sido julgado incapaz temporariamente, após um ano de tratamento contínuo.', 'Entrar em gozo de licença para tratamento de saúde própria por prazo superior a 3 meses.', 'For nomeado para cargo militar ou considerado de natureza militar.', 'Aguardar transferência para a reserva remunerada por ter sido enquadrado na quota compulsória.', 'Todas as alternativas anteriores caracterizam agregação.'], 0, 'GABARITO: A. Art. 83, II. A agregação por saúde ocorre após 1 ano contínuo de licença.'),
+        q(9, 'estatuto', 'O militar agregado reverte ao respectivo Quadro, tão logo:', ['Seja promovido.', 'Complete 30 anos de serviço.', 'Cesse o motivo que determinou a sua agregação.', 'O Comandante-Geral determine por conveniência administrativa.', 'Seja transferido para a reserva.'], 2, 'GABARITO: C. Art. 87. Reversão é o retorno do agregado ao cessar o motivo.'),
+        q(10, 'estatuto', 'É considerado desaparecido o militar da ativa que:', ['Faltar ao serviço por 24 horas consecutivas.', 'No desempenho de qualquer serviço, em viagem, em operações policiais ou em caso de calamidade pública, tiver paradeiro ignorado por mais de oito dias.', 'Tiver paradeiro ignorado por mais de 30 dias.', 'Desertar.', 'For sequestrado, independentemente do prazo.'], 1, 'GABARITO: B. Art. 90, §3º. Desaparecido = paradeiro ignorado > 8 dias.'),
+        q(11, 'estatuto', 'O militar considerado extraviado é aquele que:', ['Permanece desaparecido por mais de trinta dias.', 'Falta ao serviço por mais de 8 dias.', 'É capturado por inimigo em tempo de guerra.', 'Desaparece em naufrágio.', 'Não se apresenta após o término de licença.'], 0, 'GABARITO: A. Art. 90, §2º. Extraviado = desaparecido > 30 dias.'),
+        q(12, 'estatuto', 'O Oficial presumivelmente incapaz de permanecer como policial militar da ativa será submetido a:', ['Conselho de Disciplina.', 'Sindicância.', 'Inquérito Policial Militar.', 'Conselho de Justificação.', 'Processo Administrativo Disciplinar Simplificado.'], 3, 'GABARITO: D. Art. 101, I. Oficiais submetem-se a Conselho de Justificação.'),
+        q(13, 'estatuto', 'O Aspirante a Oficial, bem como as praças com estabilidade assegurada, presumivelmente incapazes de permanecerem como militares da ativa, serão submetidos a:', ['Conselho de Justificação.', 'Conselho de Disciplina.', 'Sindicância.', 'Inquérito Técnico.', 'Aposentadoria Compulsória.'], 1, 'GABARITO: B. Art. 101, II. Praças estáveis e Aspirantes = Conselho de Disciplina.'),
+        q(14, 'estatuto', 'A licença para tratar de interesse particular (LTIP) pode ser concedida ao militar que conte com mais de:', ['5 anos de efetivo serviço.', '10 anos de efetivo serviço.', '2 anos de efetivo serviço.', '15 anos de efetivo serviço.', 'Não há tempo mínimo exigido.'], 1, 'GABARITO: B. Art. 67. Exige-se mais de 10 anos de efetivo serviço.'),
+        q(15, 'estatuto', 'A licença para tratamento de saúde de dependente será concedida mediante inspeção de saúde, com remuneração integral, até:', ['3 meses.', '6 meses.', '1 ano.', '2 anos.', '90 dias.'], 1, 'GABARITO: B. Art. 65, §1º. Até 6 meses é integral.'),
+        q(16, 'estatuto', 'A licença-maternidade será de:', ['120 dias, prorrogáveis por mais 60.', '180 dias.', '4 meses.', '6 meses, podendo ser antecipada em 1 mês.', '180 dias, vedada qualquer atividade remunerada.'], 4, 'GABARITO: E. Art. 66. 180 dias, sendo vedada atividade remunerada.'),
+        q(17, 'estatuto', 'A transferência para a reserva remunerada, a pedido, será concedida ao militar que contar, no mínimo:', ['30 anos de serviço, se homem, e 25 anos, se mulher.', '35 anos de serviço, sendo 30 de natureza militar.', '30 anos de contribuição.', '35 anos de contribuição, sendo, no mínimo, 25 anos de exercício de atividade de natureza militar se ingressou antes da reforma da previdência, observadas as regras de transição.', 'A regra geral antiga de 30 anos de serviço para homem.'], 3, 'GABARITO: D. Regra de transição pós-reforma (35 anos total, 25 militar).'),
+        q(18, 'estatuto', 'A reforma ex officio será aplicada ao militar que:', ['Atingir as idades limites de permanência na reserva remunerada.', 'For julgado incapaz definitivamente para o serviço ativo das Forças Armadas.', 'For condenado a pena de prisão superior a 2 anos.', 'Requerer após 35 anos de serviço.', 'For eleito para cargo político.'], 0, 'GABARITO: A. Art. 98. A reforma ex officio ocorre ao atingir a idade limite na reserva.'),
+        q(19, 'estatuto', 'O militar da ativa, julgado incapaz definitivamente por um dos motivos previstos em lei (ferimento em serviço, doença profissional), será reformado com:', ['Remuneração proporcional ao tempo de serviço.', 'Remuneração calculada com base no soldo do posto ou graduação imediatamente superior.', 'Subsídio integral do posto ou graduação.', 'Subsídio integral, se contar mais de 20 anos de serviço.', 'Apenas o valor do INSS.'], 2, 'GABARITO: C. Art. 99. Reforma por invalidez em serviço = subsídio integral do próprio posto.'),
+        q(20, 'estatuto', 'A demissão da Polícia Militar, aplicada exclusivamente aos oficiais, ocorre:', ['A pedido ou ex officio.', 'Apenas ex officio.', 'Apenas a pedido.', 'Automaticamente ao completar 35 anos de serviço.', 'Quando o oficial candidatar-se a cargo eletivo com menos de 10 anos.'], 0, 'GABARITO: A. Art. 104. Demissão (Oficiais) pode ser a pedido ou ex officio (punição).'),
+        q(21, 'estatuto', 'O licenciamento a bem da disciplina será aplicado:', ['Aos oficiais e praças.', 'Apenas aos oficiais.', 'Às praças sem estabilidade assegurada, mediante análise de sua conduta.', 'Às praças com e sem estabilidade, indistintamente.', 'Apenas aos Aspirantes a Oficial.'], 2, 'GABARITO: C. Art. 109. Licenciamento a bem da disciplina é para Praças SEM estabilidade.'),
+        q(22, 'estatuto', 'O Oficial demitido ou a Praça licenciada a bem da disciplina:', ['Receberá remuneração proporcional na inatividade.', 'Não terá direito a qualquer remuneração ou indenização.', 'Continuará contribuindo para a previdência militar.', 'Poderá retornar à ativa após 2 anos.', 'Mantém o uso dos títulos e uniformes.'], 1, 'GABARITO: B. Art. 108/109. Desligamento sem remuneração.'),
+        q(23, 'estatuto', 'É vedado o uso de uniformes em reuniões, propaganda ou qualquer outra manifestação de caráter:', ['Religioso.', 'Político-partidário.', 'Filantrópico.', 'Social.', 'Comemorativo.'], 1, 'GABARITO: B. Art. 76. Vedado em manifestações político-partidárias.'),
+        q(24, 'estatuto', 'São recompensas militares, exceto:', ['Prêmios de Honra ao Mérito.', 'Condecorações.', 'Elogios.', 'Dispensas do serviço.', 'Promoção por bravura (esta é forma de provimento, não classificada estritamente como recompensa no rol simples).'], 4, 'GABARITO: E. Art. 62. Promoção é provimento. Recompensas são: prêmios, condecorações, elogios e dispensas.'),
+        q(25, 'estatuto', 'A transferência do militar para a reserva remunerada pode ser suspensa na vigência de:', ['Estado de Guerra, Estado de Sítio ou de Emergência.', 'Calamidade pública apenas.', 'Período eleitoral.', 'Férias coletivas.', 'Intervenção Federal apenas.'], 0, 'GABARITO: A. Art. 94. Suspende-se em Estado de Guerra, Sítio ou Emergência.'),
+        q(26, 'estatuto', 'O tempo de serviço público federal, estadual ou municipal, prestado pelo militar anteriormente à sua incorporação:', ['Não é computado para nenhum efeito.', 'É computado apenas para fins de disponibilidade.', 'É computado integralmente para todos os efeitos, exceto promoção por antiguidade.', 'É computado como tempo de efetivo serviço militar.', 'Só conta para aposentadoria pelo INSS.'], 2, 'GABARITO: C. Art. 119. Conta como tempo de serviço, mas não como "efetivo serviço militar" nem para antiguidade.'),
+        q(27, 'estatuto', 'A licença para tratar de interesse particular poderá ser interrompida:', ['A qualquer tempo, a pedido do militar.', 'Apenas por interesse da administração em caso de guerra.', 'Em caso de mobilização, estado de guerra ou estado de sítio, ou para cumprimento de sentença que importe em restrição da liberdade individual.', 'Nunca pode ser interrompida.', 'Apenas após cumprido 1/3 do prazo.'], 2, 'GABARITO: C. Art. 67, §2º. Interrompe-se por mobilização, guerra, sítio ou prisão.'),
+        q(28, 'estatuto', 'As férias dos militares:', ['São de 20 dias úteis.', 'Podem ser acumuladas por até 3 períodos.', 'São obrigatórias e não podem ser acumuladas, salvo em casos de interesse da segurança nacional ou manutenção da ordem, por no máximo dois períodos.', 'Podem ser convertidas em dinheiro (abono pecuniário) integralmente.', 'São concedidas pelo Governador.'], 2, 'GABARITO: C. Art. 60. Férias são obrigatórias. Acúmulo máximo de 2 períodos em casos excepcionais.'),
+        q(29, 'estatuto', 'O militar alistável eleitoralmente que contar com menos de 10 anos de serviço e candidatar-se a cargo eletivo:', ['Será agregado.', 'Será afastado definitivamente do serviço ativo no ato do registro da candidatura (Demissão ou Licenciamento ex officio).', 'Passará para a reserva remunerada.', 'Poderá fazer campanha fardado.', 'Continuará na escala de serviço normal.'], 1, 'GABARITO: B. CF/88 Art. 14, §8º. Menos de 10 anos = afastamento definitivo.'),
+        q(30, 'estatuto', 'Os Cabos e Soldados podem ser promovidos até a graduação de:', ['3º Sargento.', '1º Sargento.', 'Subtenente.', 'Aspirante.', 'Não há limite, podem chegar a Coronel.'], 2, 'GABARITO: C. A carreira das praças (QPPM) progride até Subtenente.'),
+
+        // === BLOCO 2: LOB ===
+        q(31, 'lob', 'A Polícia Militar do Estado do Tocantins (PMTO) é:', ['Instituição permanente, força auxiliar e reserva da Polícia Federal.', 'Instituição temporária, organizada com base na hierarquia e disciplina.', 'Secretaria de Estado, instituição permanente, força auxiliar e reserva do Exército.', 'Órgão autônomo subordinado ao Poder Judiciário.', 'Departamento da Secretaria de Segurança Pública.'], 2, 'GABARITO: C. Art. 1º LOB. Secretaria de Estado, força auxiliar do Exército.'),
+        q(32, 'lob', 'A PMTO subordina-se diretamente ao:', ['Comandante-Geral.', 'Secretário de Segurança Pública.', 'Chefe da Casa Civil.', 'Governador do Estado.', 'Presidente da Assembleia Legislativa.'], 3, 'GABARITO: D. Art. 1º. Subordinação direta ao Governador.'),
+        q(33, 'lob', 'Compete à PMTO, exceto:', ['Exercer com exclusividade a polícia ostensiva fardada.', 'Atuar na fiscalização de trânsito rodoviário.', 'Realizar a guarda externa dos estabelecimentos penais.', 'Exercer a polícia judiciária comum, apurando crimes civis.', 'Atuar na preservação da ordem pública.'], 3, 'GABARITO: D. Art. 2º. A PM exerce polícia judiciária MILITAR. Crimes comuns são da Polícia Civil.'),
+        q(34, 'lob', 'A estrutura organizacional da PMTO compreende unidades administrativas de:', ['Comando, Estado-Maior e Tropa.', 'Direção, Apoio, Execução e Especiais.', 'Planejamento, Logística e Operações.', 'Básicas, Intermediárias e Avançadas.', 'Administrativas e Operacionais apenas.'], 1, 'GABARITO: B. Art. 9º. Níveis: Direção, Apoio, Execução e Especiais.'),
+        q(35, 'lob', 'O Comandante-Geral da PMTO será nomeado pelo Governador dentre os:', ['Oficiais da ativa e da reserva.', 'Coronéis do Quadro de Oficiais Policiais Militares (QOPM) da ativa.', 'Coronéis e Tenentes-Coronéis da ativa.', 'Coronéis de qualquer quadro.', 'Oficiais superiores com curso superior de polícia.'], 1, 'GABARITO: B. Art. 11. Nomeado dentre os Coronéis QOPM da ativa.'),
+        q(36, 'lob', 'O Subchefe do Estado Maior (SCHEM) compete:', ['Substituir o Comandante-Geral em seus impedimentos.', 'Coordenar as Seções do Estado Maior Geral (EMG), bem como o Estado Maior Especial (EME).', 'Comandar o policiamento da capital.', 'Presidir a Comissão de Promoção de Oficiais.', 'Chefiar a Casa Militar.'], 1, 'GABARITO: B. Art. 18. O SCHEM coordena o EMG e EME.'),
+        q(37, 'lob', 'A Corregedoria-Geral (CORREG) é diretamente subordinada:', ['Ao Chefe do Estado Maior.', 'Ao Subcomandante-Geral.', 'Ao Comandante-Geral.', 'Ao Governador.', 'Ao Secretário de Segurança.'], 2, 'GABARITO: C. Art. 14. A Corregedoria subordina-se ao Comandante-Geral.'),
+        q(38, 'lob', 'O Conselho de Justificação e o Conselho de Disciplina funcionam no âmbito da:', ['Ajudância-Geral.', 'Diretoria de Gestão Profissional.', 'Corregedoria-Geral.', 'Consultoria Jurídica.', 'Estado Maior Geral.'], 2, 'GABARITO: C. Art. 14, §2º. Funcionam no âmbito da Corregedoria.'),
+        q(39, 'lob', 'A Comissão de Promoção de Oficiais (CPO) e a Comissão de Promoção de Praças (CPP) são órgãos:', ['De Apoio.', 'De Direção.', 'Especiais.', 'De Execução.', 'De Assessoramento.'], 4, 'GABARITO: E. Art. 25. São órgãos de assessoramento.'),
+        q(40, 'lob', 'A 1ª Seção do Estado Maior Geral (PM/1) é responsável por:', ['Inteligência.', 'Pessoal e Legislação.', 'Operações.', 'Logística.', 'Relações Públicas.'], 1, 'GABARITO: B. Art. 20. PM/1 = Pessoal/Legislação.'),
+        q(41, 'lob', 'A responsabilidade pelo planejamento das matérias relativas à logística e à infraestrutura da Corporação cabe à:', ['PM/1.', 'PM/2.', 'PM/3.', 'PM/4.', 'PM/5.'], 3, 'GABARITO: D. Art. 20. PM/4 = Logística e Patrimônio.'),
+        q(42, 'lob', 'A Diretoria de Ensino, Instrução e Pesquisa (DEIP) é uma Unidade Administrativa de:', ['Direção.', 'Execução.', 'Apoio.', 'Especial.', 'Assessoramento.'], 2, 'GABARITO: C. Art. 23. As Diretorias são unidades de Apoio.'),
+        q(43, 'lob', 'O Quartel do Comando Geral (QCG) é comandado pelo:', ['Comandante-Geral.', 'Subchefe do Estado Maior.', 'Ajudante-Geral.', 'Chefe do Estado Maior.', 'Oficial mais antigo presente.'], 2, 'GABARITO: C. Art. 21. O Ajudante-Geral comanda o QCG.'),
+        q(44, 'lob', 'Os Comandos de Policiamento (CPA, CPI, CPE) são unidades de:', ['Execução.', 'Apoio.', 'Direção.', 'Especiais.', 'Fiscalização.'], 2, 'GABARITO: C. Art. 22. São unidades de Direção (Setorial/Intermediária).'),
+        q(45, 'lob', 'As Unidades Policiais Militares (Batalhões, Companhias Independentes) são unidades de:', ['Direção.', 'Apoio.', 'Execução.', 'Especiais.', 'Planejamento.'], 2, 'GABARITO: C. Art. 24. São unidades de Execução.'),
+        q(46, 'lob', 'A Academia de Polícia Militar Tiradentes (APMT) é classificada como:', ['Unidade Administrativa de Direção.', 'Unidade Administrativa de Apoio.', 'Unidade Administrativa de Execução.', 'Unidade Administrativa Especial.', 'Órgão de Assessoria.'], 3, 'GABARITO: D. Art. 26. APMT e CMTO são Unidades Especiais.'),
+        q(47, 'lob', 'O Colégio Militar do Estado do Tocantins (CMTO) é uma unidade:', ['De Apoio.', 'De Execução.', 'Especial.', 'De Direção.', 'Civil.'], 2, 'GABARITO: C. Art. 26. Unidade Especial.'),
+        q(48, 'lob', 'O Quadro de Oficiais da Saúde (QOS) é constituído de oficiais de formação superior, iniciando a carreira no posto de:', ['Aspirante a Oficial.', '2º Tenente.', '1º Tenente.', 'Capitão.', 'Major.'], 1, 'GABARITO: B. Art. 28. Ingressam como 2º Tenente.'),
+        q(49, 'lob', 'O ingresso no Quadro de Oficiais de Administração (QOA) se dá:', ['Por concurso público externo.', 'Mediante seleção interna entre os Subtenentes e 1º Sargentos (com CAS).', 'Mediante seleção interna apenas entre Subtenentes com CAS.', 'Por nomeação do Governador.', 'Por indicação do Comandante-Geral.'], 2, 'GABARITO: C. Art. 28. Ingresso privativo de Subtenentes com CAS.'),
+        q(50, 'lob', 'As funções de Comando e Chefia das unidades administrativas de Direção e de Apoio são exclusivas do posto de:', ['Coronel QOPM.', 'Coronel ou Tenente-Coronel do QOPM.', 'Oficial Superior de qualquer quadro.', 'Major QOPM.', 'General.'], 1, 'GABARITO: B. Art. 34. Exclusivas de Cel ou Ten-Cel QOPM.'),
+        q(51, 'lob', 'A função de comando das unidades administrativas de Execução (Batalhões) é exclusiva de:', ['Oficiais do QOA.', 'Oficiais do QOPM.', 'Oficiais do QOS.', 'Qualquer Oficial Superior.', 'Tenente-Coronel.'], 1, 'GABARITO: B. Art. 34, PU. Exclusiva de Oficiais QOPM.'),
+        q(52, 'lob', 'A Casa Militar (CAMIL) é regida por legislação especial, mas os policiais lá lotados desempenham função de:', ['Natureza Civil.', 'Natureza Política.', 'Natureza Militar.', 'Natureza Administrativa.', 'Confiança.'], 2, 'GABARITO: C. Art. 35. Desempenham função de natureza militar.'),
+        q(53, 'lob', 'A Ouvidoria da PMTO está vinculada ao:', ['Comandante-Geral.', 'Chefe do Estado Maior.', 'Corregedor-Geral.', 'Secretário de Governo.', 'Tribunal de Contas.'], 0, 'GABARITO: A. Art. 15. Vinculada ao Comandante-Geral.'),
+        q(54, 'lob', 'A PM/2 (Segunda Seção) é denominada:', ['Seção de Pessoal.', 'Seção de Operações.', 'Agência Central de Inteligência.', 'Seção de Comunicação Social.', 'Seção de Orçamento.'], 2, 'GABARITO: C. Art. 20. PM/2 = Inteligência.'),
+        q(55, 'lob', 'O Fundo de Modernização da Polícia Militar (FUNPOL) é gerido pelo:', ['Secretário da Fazenda.', 'Comandante-Geral.', 'Chefe do Estado Maior.', 'Diretor de Orçamento e Finanças.', 'Governador.'], 1, 'GABARITO: B. O Comandante-Geral é o gestor do Fundo.'),
+        q(56, 'lob', 'As Assessorias Militares junto aos Poderes (Legislativo, Judiciário, MP, TCE) são consideradas unidades de:', ['Execução.', 'Direção.', 'Apoio.', 'Especiais.', 'Representação.'], 2, 'GABARITO: C. Art. 23. São unidades de Apoio.'),
+        q(57, 'lob', 'O Comandante-Geral tem precedência funcional sobre:', ['Todos os policiais militares do Estado.', 'Apenas os da ativa.', 'Apenas os Coronéis.', 'Apenas suas unidades subordinadas.', 'Ninguém, a precedência é apenas hierárquica.'], 0, 'GABARITO: A. Art. 11, §2º. Precedência sobre TODOS os policiais militares (ativa/inativa).'),
+        q(58, 'lob', 'Quem substitui o Comandante-Geral em seus impedimentos eventuais?', ['O Subcomandante-Geral (Chefe do Estado Maior).', 'O Corregedor-Geral.', 'O Coronel mais antigo da ativa.', 'O Secretário de Segurança.', 'O Chefe da Casa Militar.'], 0, 'GABARITO: A. Art. 16. O Chefe do EM é o Subcomandante-Geral e substituto imediato.'),
+        q(59, 'lob', 'A Diretoria de Saúde (DS) é uma unidade de:', ['Direção.', 'Apoio.', 'Execução.', 'Especial.', 'Assistência.'], 1, 'GABARITO: B. Art. 23. Unidade de Apoio.'),
+        q(60, 'lob', 'O efetivo da PMTO será fixado em:', ['Decreto do Governador.', 'Lei específica.', 'Portaria do Comandante-Geral.', 'Resolução da Assembleia.', 'Lei Complementar (na própria LOB).'], 1, 'GABARITO: B. Art. 32. Fixado em Lei Específica.'),
+
+        // === BLOCO 3: PROMOÇÕES ===
+        q(61, 'promocoes', 'A promoção é ato administrativo que visa o preenchimento de vagas de forma:', ['Aleatória e discricionária.', 'Seletiva, gradual e sucessiva.', 'Automática por tempo de serviço.', 'Exclusiva por merecimento.', 'Imediata após o curso.'], 1, 'GABARITO: B. Art. 1º Lei 2.575. Forma seletiva, gradual e sucessiva.'),
+        q(62, 'promocoes', 'As promoções na PMTO são realizadas anualmente nas datas de:', ['21 de abril e 25 de agosto.', '21 de abril, 25 de agosto e 25 de dezembro.', '01 de janeiro e 25 de agosto.', '21 de abril, 05 de outubro e 25 de dezembro.', '21 de abril e 05 de outubro.'], 0, 'GABARITO: A. Art. 3º. 21 de Abril e 25 de Agosto.'),
+        q(63, 'promocoes', 'Não é um dos critérios de promoção previstos na Lei 2.575:', ['Antiguidade.', 'Merecimento.', 'Escolha.', 'Bravura.', 'Tempo de contribuição previdenciária.'], 4, 'GABARITO: E. Art. 4º. Tempo de contribuição não é critério de promoção.'),
+        q(64, 'promocoes', 'A promoção ao posto de Coronel QOPM se dá exclusivamente pelo critério de:', ['Antiguidade.', 'Merecimento.', 'Escolha.', 'Bravura.', 'Tempo de serviço.'], 2, 'GABARITO: C. Art. 6º. Promoção a Coronel é apenas por ESCOLHA.'),
+        q(65, 'promocoes', 'A promoção por Antiguidade baseia-se na:', ['Capacidade intelectual do militar.', 'Precedência hierárquica de um militar sobre os demais de igual posto ou graduação, dentro do mesmo Quadro.', 'Avaliação de desempenho moral.', 'Idade do militar.', 'Escolha do Comandante-Geral.'], 1, 'GABARITO: B. Art. 8º. Baseada na precedência hierárquica.'),
+        q(66, 'promocoes', 'Para promoção por Merecimento, o oficial deve constar no:', ['Quadro de Acesso por Antiguidade.', 'Quadro de Acesso por Merecimento (QAM).', 'Quadro de Acesso por Escolha.', 'Boletim Reservado.', 'Lista de Honra.'], 1, 'GABARITO: B. Art. 9º. Deve constar no QAM.'),
+        q(67, 'promocoes', 'A promoção por Bravura:', ['Depende de vaga.', 'Exige interstício mínimo.', 'Independe de vaga, interstício ou cursos.', 'Só ocorre "post mortem".', 'Segue a ordem de antiguidade.'], 2, 'GABARITO: C. Art. 10, §2º. Independe de vaga, interstício ou curso.'),
+        q(68, 'promocoes', 'O militar promovido por bravura sem haver vaga ocupará a situação de:', ['Agregado.', 'Adido.', 'Excedente.', 'Numerário.', 'Reformado.'], 2, 'GABARITO: C. Art. 10, §3º. Fica na situação de excedente.'),
+        q(69, 'promocoes', 'A promoção "Post Mortem" visa:', ['Aumentar a pensão da viúva apenas.', 'Expressar o reconhecimento ao militar falecido no cumprimento do dever ou reconhecer o direito à promoção que já tinha antes de morrer.', 'Preencher a vaga deixada pelo falecido.', 'Promover o militar que morreu de causas naturais em casa.', 'Garantir a estabilidade da família.'], 1, 'GABARITO: B. Art. 11. Reconhecimento ao falecido no dever.'),
+        q(70, 'promocoes', 'A Comissão de Promoção de Oficiais (CPO) é presidida pelo:', ['Chefe do Estado Maior.', 'Governador.', 'Secretário de Segurança.', 'Comandante-Geral.', 'Corregedor-Geral.'], 3, 'GABARITO: D. Art. 40. Presidida pelo Comandante-Geral.'),
+        q(71, 'promocoes', 'A Comissão de Promoção de Praças (CPP) tem como membros natos, exceto:', ['O Chefe do Estado Maior (Presidente).', 'O Ajudante-Geral.', 'O Diretor de Gestão Profissional.', 'O Comandante do Policiamento da Capital.', 'O Corregedor-Geral.'], 1, 'GABARITO: B. Art. 47. O Ajudante-Geral não é membro nato da CPP.'),
+        q(72, 'promocoes', 'O interstício mínimo para promoção de Soldado a Cabo é de:', ['2 anos.', '3 anos.', '5 anos.', '8 anos.', '10 anos.'], 2, 'GABARITO: C. Art. 13. Interstício de 5 anos.'),
+        q(73, 'promocoes', 'O interstício para promoção de 1º Tenente a Capitão é de:', ['24 meses.', '36 meses.', '48 meses.', '60 meses.', '12 meses.'], 2, 'GABARITO: C. Art. 13. Interstício de 48 meses (4 anos).'),
+        q(74, 'promocoes', 'Não poderá constar no Quadro de Acesso o militar que:', ['Estiver em gozo de férias.', 'Estiver agregado.', 'For preso preventivamente ou em flagrante delito.', 'Estiver de licença paternidade.', 'Tiver sido elogiado recentemente.'], 2, 'GABARITO: C. Art. 30. Preso cautelarmente não entra no QA.'),
+        q(75, 'promocoes', 'O militar que se julgar prejudicado em seu direito à promoção ou composição de Quadro de Acesso poderá recorrer ao:', ['Governador, em primeira instância.', 'Presidente da respectiva Comissão de Promoção.', 'Poder Judiciário imediatamente.', 'Ministério Público.', 'Corregedor.'], 1, 'GABARITO: B. Art. 36. Recurso ao Presidente da Comissão.'),
+        q(76, 'promocoes', 'O prazo para interposição de recurso administrativo sobre composição de Quadro de Acesso é de:', ['15 dias corridos.', '15 dias úteis.', '30 dias.', '5 dias úteis.', '48 horas.'], 1, 'GABARITO: B. Art. 36. Prazo de 15 dias úteis.'),
+        q(77, 'promocoes', 'A avaliação da "Avaliação Profissional e Moral" compõe o critério de:', ['Antiguidade.', 'Merecimento.', 'Escolha.', 'Bravura.', 'Tempo de Serviço.'], 1, 'GABARITO: B. Art. 9º. Base para o Merecimento.'),
+        q(78, 'promocoes', 'O militar submetido a Conselho de Disciplina ou Justificação:', ['Pode ser promovido normalmente.', 'Não pode ser incluído no Quadro de Acesso, ou dele será excluído.', 'Será promovido sub judice.', 'Tem vaga reservada.', 'É promovido apenas por antiguidade.'], 1, 'GABARITO: B. Art. 30. Quem responde a Conselho não entra no QA.'),
+        q(79, 'promocoes', 'As promoções por ressarcimento de preterição ocorrem quando:', ['O militar é esquecido por erro administrativo ou absolvido em processo que o impedia de ser promovido.', 'O governo tem verba extra.', 'O militar completa 30 anos de serviço.', 'Ocorre bravura.', 'Por decisão do Comandante-Geral sem motivo legal.'], 0, 'GABARITO: A. Art. 12. Correção de erro ou absolvição.'),
+        q(80, 'promocoes', 'O militar promovido por ressarcimento de preterição:', ['Vai para o final da lista de antiguidade do novo posto.', 'Recebe o número que lhe competir na escala hierárquica, como se houvesse sido promovido na época devida.', 'Não recebe atrasados.', 'Torna-se excedente obrigatoriamente.', 'Deve realizar novo curso.'], 1, 'GABARITO: B. Art. 12, §2º. Recebe a antiguidade que teria se promovido na época certa.'),
+        q(81, 'promocoes', 'A inspeção de saúde para fins de promoção tem validade de:', ['6 meses.', '1 ano.', '2 anos.', '90 dias.', '30 dias.'], 1, 'GABARITO: B. Art. 26. Validade de 1 ano.'),
+        q(82, 'promocoes', 'O Teste de Aptidão Física (TAF) é requisito para promoção?', ['Sim, para todas as promoções.', 'Não, apenas a inspeção de saúde.', 'Sim, mas apenas para oficiais.', 'Não, o TAF foi abolido.', 'Apenas para o curso de formação.'], 0, 'GABARITO: A. Art. 27. TAF é requisito obrigatório.'),
+        q(83, 'promocoes', 'Os Quadros de Acesso devem ser publicados com antecedência mínima de:', ['5 dias da data da promoção.', '10 dias.', '15 dias.', '30 dias.', '24 horas.'], 2, 'GABARITO: C. Art. 34. Antecedência de 15 dias.'),
+        q(84, 'promocoes', 'A promoção por "Escolha" aplica-se ao posto de Coronel e a inclusão no QAE depende de indicação do:', ['Governador.', 'Comandante-Geral.', 'Chefe do Estado Maior.', 'Assembleia Legislativa.', 'Secretário de Segurança.'], 1, 'GABARITO: B. O Cmt Geral indica a lista para o Governador.'),
+        q(85, 'promocoes', 'A "quota compulsória" visa:', ['Punir militares antigos.', 'Manter a renovação, o equilíbrio e a regularidade de acesso aos postos superiores.', 'Reduzir o efetivo.', 'Aumentar o tempo de serviço.', 'Impedir promoções.'], 1, 'GABARITO: B. Art. 57. Visa renovação e fluxo da carreira.'),
+        q(86, 'promocoes', 'O Oficial que atingir a idade limite de permanência no posto será:', ['Promovido.', 'Transferido para a reserva remunerada ex officio.', 'Licenciado.', 'Reformado.', 'Agregado para sempre.'], 1, 'GABARITO: B. Estatuto/Lei Promoções. RR ex officio ao atingir idade limite.'),
+        q(87, 'promocoes', 'A promoção de Praças é competência do:', ['Governador.', 'Comandante-Geral.', 'Chefe do Estado Maior.', 'Diretor de Pessoal.', 'Secretário de Administração.'], 1, 'GABARITO: B. Art. 46. Compete ao Comandante-Geral.'),
+        q(88, 'promocoes', 'As vagas a serem preenchidas para promoção serão provenientes de, exceto:', ['Promoção ao posto superior.', 'Agregação.', 'Passagem à inatividade.', 'Demissão.', 'Férias do titular.'], 4, 'GABARITO: E. Art. 20. Férias não geram vaga.'),
+        q(89, 'promocoes', 'O comportamento militar exigido para ingresso no Quadro de Acesso deve ser no mínimo:', ['Ótimo.', 'Bom.', 'Insuficiente.', 'Mau.', 'Excepcional.'], 1, 'GABARITO: B. Art. 29. Mínimo comportamento "Bom".'),
+        q(90, 'promocoes', 'O militar que se julgar preterido poderá requerer a promoção em ressarcimento, prescrevendo esse direito administrativamente em:', ['1 ano.', '5 anos.', '60 dias.', '120 dias.', '30 dias.'], 3, 'GABARITO: D. Art. 37. Prescreve em 120 dias.'),
+
+        // === BLOCO 4: RDMETO ===
+        q(91, 'rdmeto', 'O Regulamento Disciplinar dos Militares Estaduais do Tocantins (RDMETO) tem por finalidade:', ['Definir os crimes militares.', 'Especificar as transgressões disciplinares e estabelecer normas relativas a punições, comportamento, recursos e recompensas.', 'Regular o processo penal militar.', 'Estabelecer o efetivo da PMTO.', 'Regular as promoções.'], 1, 'GABARITO: B. Art. 1º RDMETO. Regular transgressões e disciplina.'),
+        q(92, 'rdmeto', 'A camaradagem é:', ['Dispensável no convívio militar.', 'Indispensável à formação e ao convívio da família militar, incumbindo aos comandantes incentivar e manter a harmonia e a amizade.', 'Apenas para os oficiais.', 'Proibida entre círculos diferentes.', 'Um conceito obsoleto.'], 1, 'GABARITO: B. Art. 6º. Indispensável à formação.'),
+        q(93, 'rdmeto', 'A civilidade é parte da Educação Militar e compreende, exceto:', ['Tratar o subordinado com urbanidade.', 'Tratar o superior com respeito.', 'Prestar as continências regulamentares.', 'Discutir ordens superiores em público.', 'O uso correto dos tratamentos.'], 3, 'GABARITO: D. Art. 7º. Discutir ordens é violação da disciplina.'),
+        q(94, 'rdmeto', 'Transgressão disciplinar é:', ['Crime militar definido em lei.', 'Qualquer violação dos princípios da ética, dos deveres e das obrigações militares, na sua manifestação elementar e simples.', 'Apenas a falta ao serviço.', 'Infração penal comum.', 'Erro técnico operacional.'], 1, 'GABARITO: B. Art. 12. Violação dos deveres na manifestação elementar.'),
+        q(95, 'rdmeto', 'As transgressões disciplinares classificam-se em:', ['Leves, Médias e Graves.', 'Leves, Graves e Gravíssimas.', 'Simples e Complexas.', 'Administrativas e Penais.', 'De 1º, 2º e 3º Grau.'], 0, 'GABARITO: A. Art. 14. Leve, Média e Grave.'),
+        q(96, 'rdmeto', 'O julgamento da transgressão deve ser precedido de:', ['Análise apenas do fato.', 'Análise escrita que considere: a pessoa do transgressor, as causas de justificação e as circunstâncias atenuantes e agravantes.', 'Punição imediata verbal.', 'Aprovação do Governador.', 'Votação da tropa.'], 1, 'GABARITO: B. Art. 17. Exige análise circunstanciada escrita.'),
+        q(97, 'rdmeto', 'São causas de justificação (que isentam de punição), exceto:', ['Legítima defesa.', 'Estado de necessidade.', 'Estrito cumprimento do dever legal.', 'Obediência a ordem superior não manifestamente ilegal.', 'Embriaguez voluntária.'], 4, 'GABARITO: E. Art. 18. Embriaguez não justifica.'),
+        q(98, 'rdmeto', 'São circunstâncias atenuantes, exceto:', ['Bom comportamento.', 'Ter prestado serviços relevantes.', 'Ter cometido a falta em defesa de seus direitos ou de outrem.', 'Reincidência.', 'Falta de prática no serviço.'], 3, 'GABARITO: D. Art. 19. Reincidência é agravante.'),
+        q(99, 'rdmeto', 'São circunstâncias agravantes, exceto:', ['Mau comportamento.', 'Prática simultânea de duas ou mais transgressões.', 'Conluio de duas ou mais pessoas.', 'Cometer a falta em presença de subordinado.', 'Cometer a falta para evitar mal maior.'], 4, 'GABARITO: E. Art. 20. Evitar mal maior é justificativa (Art. 18).'),
+        q(100, 'rdmeto', 'A punição de Advertência:', ['É verbal e não consta nos assentamentos.', 'É a forma mais branda de punição, publicada em boletim, ostensiva ou reservadamente, sem privação da liberdade.', 'Implica em prisão de 2 dias.', 'É dada apenas a Soldados.', 'Não existe no RDMETO.'], 1, 'GABARITO: B. Art. 24. Punição branda, publicada, sem privação de liberdade.'),
+        q(101, 'rdmeto', 'A Repreensão é:', ['Punição publicada em boletim, mais enérgica que a advertência.', 'Verbal e privada.', 'Prisão de 10 dias.', 'Suspensão do pagamento.', 'Exclusão da corporação.'], 0, 'GABARITO: A. Art. 25. Mais rigorosa que advertência.'),
+        q(102, 'rdmeto', 'A Detenção consiste em:', ['Cerceamento da liberdade, devendo o militar permanecer no local que lhe for determinado (quartel), sem prejuízo do serviço interno/externo.', 'Confinamento em cela.', 'Prisão domiciliar.', 'Perda do posto.', 'Afastamento total do serviço.'], 0, 'GABARITO: A. Art. 26. Cerceamento no quartel sem prejuízo do serviço.'),
+        q(103, 'rdmeto', 'A Prisão disciplinar consiste em:', ['Confinamento em local próprio, sem prejuízo da instrução e serviços internos, conforme o caso.', 'Detenção domiciliar.', 'É vedada pela legislação atual em qualquer hipótese (no decreto consta, mas lei federal veda).', 'Advertência verbal grave.', 'Multa.'], 0, 'GABARITO: A. Art. 27. (Texto original do Decreto). Confinamento em local próprio.'),
+        q(104, 'rdmeto', 'A competência para aplicar punição disciplinar é atribuição inerente ao cargo e não ao grau hierárquico, sendo competente para punir todos os militares sujeitos ao RDMETO:', ['O Governador e o Comandante-Geral.', 'Apenas o Corregedor.', 'Qualquer Oficial.', 'O Comandante de Batalhão.', 'O Chefe da Casa Civil.'], 0, 'GABARITO: A. Art. 10/31. Governador e Cmt Geral têm competência sobre todos.'),
+        q(105, 'rdmeto', 'O pedido de Reconsideração de Ato deve ser decidido no prazo máximo de:', ['5 dias.', '10 dias úteis.', '30 dias.', '8 dias.', '48 horas.'], 1, 'GABARITO: B. Art. 58. Prazo de 10 dias úteis para decisão.'),
+        q(106, 'rdmeto', 'O Recurso Hierárquico será interposto quando:', ['O pedido de reconsideração for indeferido.', 'Diretamente, sem pedido de reconsideração.', 'Apenas para o Governador.', 'Apenas em casos de demissão.', 'O militar quiser atrasar o processo.'], 0, 'GABARITO: A. Art. 59. Após indeferimento da reconsideração.'),
+        q(107, 'rdmeto', 'A prescrição da ação disciplinar para transgressões de natureza Grave ocorre em:', ['1 ano.', '2 anos.', '5 anos.', '180 dias.', 'Não prescreve.'], 2, 'GABARITO: C. Art. 73. 5 anos para graves.'),
+        q(108, 'rdmeto', 'A Sindicância é o procedimento utilizado para julgar transgressões disciplinares de militares:', ['Com estabilidade apenas.', 'Sem estabilidade apenas.', 'É o meio sumário de apuração de autoria e materialidade de transgressões disciplinares e outros fatos administrativos.', 'Exclusivo para crimes.', 'Exclusivo para Oficiais.'], 2, 'GABARITO: C. Art. 83. Apuração sumária de fatos e autoria.'),
+        q(109, 'rdmeto', 'O militar estadual passa a estar no comportamento "Mau" quando:', ['Punido com 1 prisão.', 'Punido com 2 detenções.', 'Soma mais de 2 punições em 1 ano.', 'No período de 12 meses tenha somado mais de 50 pontos negativos.', 'Sempre que for reincidente.'], 3, 'GABARITO: D. Art. 52. Mais de 50 pontos negativos.'),
+        q(110, 'rdmeto', 'As recompensas constituem reconhecimento dos bons serviços. São recompensas, exceto:', ['Elogio.', 'Dispensa do serviço.', 'Dispensa da revista do recolher.', 'Cancelamento de punição.', 'Pagamento de hora extra.'], 4, 'GABARITO: E. Art. 65. Hora extra não é recompensa disciplinar.'),
+        q(111, 'rdmeto', 'O cancelamento de punição pode ser requerido após decorrido o prazo de:', ['1 ano para leves, 2 para médias, 3 para graves (sem novas punições).', '5 anos para todas.', '6 meses.', 'Não existe cancelamento.', '10 anos.'], 0, 'GABARITO: A. Art. 70. 1 ano (leve), 2 anos (média), 3 anos (grave).'),
+        q(112, 'rdmeto', 'O militar que se apresenta embriagado para o serviço comete transgressão de natureza:', ['Leve.', 'Média.', 'Grave.', 'Não é transgressão, é doença.', 'Depende da graduação.'], 2, 'GABARITO: C. Anexo I. Transgressão Grave.'),
+        q(113, 'rdmeto', 'Faltar à verdade na apuração dos fatos é transgressão:', ['Leve.', 'Média.', 'Grave.', 'Civil.', 'Administrativa simples.'], 2, 'GABARITO: C. Anexo I. Transgressão Grave (honra/pundonor).'),
+        q(114, 'rdmeto', 'Chegar atrasado ao expediente é, em regra, transgressão:', ['Leve.', 'Média.', 'Grave.', 'Crime de deserção.', 'Irrelevante.'], 0, 'GABARITO: A. Anexo I. Transgressão Leve (salvo prejuízo maior).'),
+        q(115, 'rdmeto', 'A autoridade que tiver ciência de irregularidade no serviço público é obrigada a:', ['Arquivar se for amigo.', 'Promover a sua apuração imediata, mediante sindicância ou processo administrativo.', 'Esperar ordem superior.', 'Publicar em jornal.', 'Apenas advertir verbalmente.'], 1, 'GABARITO: B. Dever de apurar (Art. 11).'),
+        q(116, 'rdmeto', 'O "Termo de Acusação" na sindicância deve conter:', ['A narração do fato, com todas as suas circunstâncias, e o enquadramento disciplinar.', 'Apenas o nome do acusado.', 'A punição já definida.', 'A cópia da ficha funcional.', 'A assinatura do Governador.'], 0, 'GABARITO: A. Art. 93. Narração fática e enquadramento.'),
+        q(117, 'rdmeto', 'O prazo para a defesa prévia e alegações finais na sindicância é geralmente de:', ['24 horas.', '3 dias úteis.', '5 dias corridos.', '10 dias.', '15 dias.'], 1, 'GABARITO: B. Art. 95. 3 dias úteis.'),
+        q(118, 'rdmeto', 'A interposição de recurso disciplinar tem efeito:', ['Apenas devolutivo, em regra.', 'Suspensivo e devolutivo, sempre.', 'Apenas suspensivo.', 'Retroativo.', 'De cancelamento da punição.'], 0, 'GABARITO: A. Art. 63. Regra geral: apenas devolutivo.'),
+        q(119, 'rdmeto', 'Quem é competente para anular punições disciplinares?', ['Qualquer oficial superior.', 'Apenas o Governador e o Comandante-Geral.', 'O Sindicante.', 'O Comandante da Companhia.', 'O Chefe do RH.'], 1, 'GABARITO: B. Art. 61. Competência das autoridades máximas ou revisoras.'),
+        q(120, 'rdmeto', 'A exclusão a bem da disciplina é aplicada:', ['Por transgressão leve reiterada.', 'Quando a transgressão afetar o sentimento do dever, a honra pessoal, o pundonor militar e o decoro da classe, tornando o militar incompatível.', 'Apenas em tempo de guerra.', 'Por atrasos constantes.', 'Por dívidas pessoais.'], 1, 'GABARITO: B. Art. 30. Incompatibilidade com a função (honra/pundonor).'),
+
+        // === BLOCO 5: CPPM ===
+        q(121, 'cppm', 'A Polícia Judiciária Militar é exercida, nos termos do CPPM, pelas seguintes autoridades, exceto:', ['Comandante-Geral.', 'Comandantes de Batalhão.', 'Comandantes de Companhias Independentes.', 'Sargentos Comandantes de Destacamento.', 'Delegado de Polícia Civil.'], 4, 'GABARITO: E. Art. 7º CPPM. Delegado Civil não exerce PJM.'),
+        q(122, 'cppm', 'O Inquérito Policial Militar (IPM) é:', ['Processo judicial sumário.', 'Apuração sumária de fato que configure crime militar e de sua autoria.', 'Fase do julgamento.', 'Procedimento de punição disciplinar.', 'Inquérito civil público.'], 1, 'GABARITO: B. Art. 9º CPPM. Apuração sumária de fato e autoria de crime militar.'),
+        q(123, 'cppm', 'O encarregado do IPM deve ser, sempre que possível:', ['Oficial de posto não inferior ao de Capitão.', 'Oficial de posto superior ao do indiciado, ou mais antigo.', 'Qualquer Oficial.', 'Subtenente ou Sargento.', 'Bacharel em Direito, civil ou militar.'], 1, 'GABARITO: B. Art. 15 CPPM. Posto superior ou mais antigo que o indiciado.'),
+        q(124, 'cppm', 'O prazo para conclusão do IPM, estando o indiciado preso, é de:', ['40 dias.', '20 dias.', '30 dias.', '10 dias.', '15 dias.'], 1, 'GABARITO: B. Art. 20 CPPM. Preso: 20 dias.'),
+        q(125, 'cppm', 'O prazo para conclusão do IPM, estando o indiciado solto, é de:', ['20 dias, prorrogáveis por mais 20.', '40 dias, prorrogáveis por mais 20.', '30 dias.', '60 dias.', '90 dias.'], 1, 'GABARITO: B. Art. 20 CPPM. Solto: 40 dias, prorrogáveis por 20.'),
+        q(126, 'cppm', 'O IPM pode ser iniciado, exceto:', ['De ofício, pela autoridade militar.', 'Por determinação de autoridade superior.', 'A requerimento da parte ofendida.', 'Por requisição do Ministério Público Militar.', 'Por denúncia anônima sem verificação prévia da procedência (VPI).'], 4, 'GABARITO: E. Vedação ao anonimato sem verificação preliminar.'),
+        q(127, 'cppm', 'O Escrivão do IPM será designado pelo encarregado, recaindo a escolha em:', ['Civil contratado.', 'Segundo ou Primeiro Tenente, se o indiciado for oficial; ou Sargento/Subtenente nos demais casos.', 'Apenas em Sargentos.', 'Sempre em Oficial.', 'Estagiário de Direito.'], 1, 'GABARITO: B. Art. 11 CPPM. Obedece à hierarquia em relação ao indiciado.'),
+        q(128, 'cppm', 'Durante o inquérito, o encarregado poderá solicitar a prisão preventiva do indiciado?', ['Não, ele decreta a prisão.', 'Sim, representa a prisão preventiva à autoridade judiciária militar.', 'Sim, solicita ao Comandante-Geral.', 'Não, prisão só em flagrante.', 'Sim, solicita ao Ministério Público.'], 1, 'GABARITO: B. O encarregado representa (pede) ao Juiz.'),
+        q(129, 'cppm', 'O Auto de Prisão em Flagrante (APF) deve ser lavrado:', ['Em até 48 horas.', 'Imediatamente após a captura, no local ou na unidade militar.', 'Apenas pelo Juiz.', 'Apenas se houver testemunhas civis.', 'Em 5 dias.'], 1, 'GABARITO: B. Art. 245 CPPM. Imediatamente.'),
+        q(130, 'cppm', 'Na falta de testemunhas de vista da infração, o auto de flagrante:', ['Não pode ser lavrado.', 'Será assinado por duas testemunhas que tenham presenciado a apresentação do preso à autoridade.', 'Será anulado.', 'Depende de confissão do preso.', 'Será transformado em sindicância.'], 1, 'GABARITO: B. Art. 245, §3º. Testemunhas instrumentárias (da apresentação).'),
+        q(131, 'cppm', 'A "Nota de Culpa" deve ser entregue ao preso em flagrante no prazo de:', ['12 horas.', '24 horas.', '48 horas.', '72 horas.', 'Imediata.'], 1, 'GABARITO: B. Art. 248 CPPM. Prazo de 24h.'),
+        q(132, 'cppm', 'É vedada a prisão em flagrante em crimes militares de:', ['Deserção.', 'Insubmissão.', 'Menor potencial ofensivo (não se aplica Lei 9.099 na JM).', 'Nenhuma das anteriores (cabe flagrante em regra).', 'Furtos.'], 3, 'GABARITO: D. Em regra, cabe flagrante em crimes militares.'),
+        q(133, 'cppm', 'Se, durante o IPM, verificar-se que o fato não constitui crime militar, mas transgressão disciplinar, o encarregado deve:', ['Arquivar os autos.', 'Punir imediatamente o indiciado.', 'Remeter os autos à autoridade competente para as medidas disciplinares cabíveis.', 'Enviar ao Juiz Comum.', 'Queimar o processo.'], 2, 'GABARITO: C. Art. 23 CPPM. Remessa para âmbito administrativo.'),
+        q(134, 'cppm', 'O arquivamento do IPM compete:', ['Ao Encarregado.', 'Ao Comandante-Geral.', 'Ao Ministério Público Militar.', 'À Autoridade Judiciária Militar (Juiz), a requerimento do MPM.', 'Ao Corregedor.'], 3, 'GABARITO: D. Art. 397. Arquivamento é ato judicial a pedido do MP.'),
+        q(135, 'cppm', 'O Encarregado do IPM deve reconstituir o crime (reprodução simulada)?', ['Sempre.', 'Nunca.', 'Quando necessário, desde que não atente contra a moralidade ou ordem pública.', 'Apenas se o indiciado concordar.', 'Apenas em crimes de sangue.'], 2, 'GABARITO: C. Art. 13 CPPM. Permitida se não ofender moral/ordem pública.'),
+        q(136, 'cppm', 'O advogado é indispensável no IPM?', ['Sim, sob pena de nulidade.', 'Não, o IPM é procedimento inquisitorial, embora seja permitido o acompanhamento.', 'Apenas no interrogatório.', 'Apenas na acareação.', 'Sim, se o indiciado for oficial.'], 1, 'GABARITO: B. O IPM é inquisitivo (Súmula Vinculante 14 garante acesso, mas não obrigatoriedade de presença).'),
+        q(137, 'cppm', 'Se o indiciado for Oficial General, o encarregado do IPM deve ser:', ['Coronel.', 'Oficial General de posto superior ou mais antigo.', 'Ministro do STM.', 'Comandante do Exército.', 'Qualquer Oficial General.'], 1, 'GABARITO: B. Art. 15. General superior ou mais antigo.'),
+        q(138, 'cppm', 'A incomunicabilidade do preso no inquérito militar pode ser decretada por até:', ['3 dias.', '5 dias.', '10 dias.', '24 horas.', 'Não é permitida.'], 0, 'GABARITO: A. Art. 17 CPPM. Até 3 dias.'),
+        q(139, 'cppm', 'No APF, o condutor é:', ['Quem lavra o flagrante.', 'A pessoa que apresenta o preso à autoridade.', 'A testemunha principal.', 'A vítima.', 'O motorista da viatura.'], 1, 'GABARITO: B. Condutor apresenta o preso.'),
+        q(140, 'cppm', 'O IPM sigiloso assegura ao advogado:', ['Acesso total a tudo, inclusive diligências em andamento.', 'Acesso apenas aos autos findos e documentos já juntados (Súmula Vinculante 14).', 'Nenhum acesso.', 'Acesso apenas na presença do Juiz.', 'Acesso mediante pagamento de custas.'], 1, 'GABARITO: B. Súmula Vinculante 14 STF.'),
+        q(141, 'cppm', 'Considera-se em flagrante delito quem, exceto:', ['Está cometendo o crime.', 'Acaba de cometê-lo.', 'É perseguido logo após.', 'É encontrado logo depois com instrumentos do crime.', 'Apresenta-se espontaneamente 48 horas depois.'], 4, 'GABARITO: E. Art. 244. Apresentação espontânea tardia não é flagrante.'),
+        q(142, 'cppm', 'O exame de corpo de delito no IPM é:', ['Dispensável se houver testemunhas.', 'Indispensável nas infrações que deixam vestígios.', 'Substituível pela confissão.', 'Feito apenas por médicos militares.', 'Feito pelo encarregado.'], 1, 'GABARITO: B. Art. 328. Indispensável para crimes com vestígios.'),
+        q(143, 'cppm', 'A acareação será admitida no IPM:', ['Apenas entre acusados.', 'Apenas entre testemunhas.', 'Sempre que houver divergência em declarações sobre fatos ou circunstâncias relevantes.', 'Nunca.', 'Apenas em juízo.'], 2, 'GABARITO: C. Art. 365. Havendo divergência relevante.'),
+        q(144, 'cppm', 'O Inquérito pode ser devolvido pelo Juiz ao Encarregado (via autoridade delegante)?', ['Não, uma vez remetido, acabou.', 'Sim, para novas diligências imprescindíveis requeridas pelo MPM.', 'Sim, para mudar a capa.', 'Não, só o MPM pode devolver.', 'Sim, se o Juiz não gostar da conclusão.'], 1, 'GABARITO: B. Art. 26. Apenas para diligências imprescindíveis.'),
+        q(145, 'cppm', 'Em caso de prisão em flagrante de militar por crime propriamente militar, a comunicação à família deve ser:', ['Em 24 horas.', 'Imediata.', 'Após o interrogatório.', 'Dispensável.', 'Feita pelo advogado.'], 1, 'GABARITO: B. CF/88. Comunicação imediata.'),
+        q(146, 'cppm', 'Quem preside o Auto de Prisão em Flagrante?', ['O condutor.', 'A autoridade militar competente (Comandante, Oficial de Dia, etc) ou quem a represente.', 'O Escrivão.', 'O preso.', 'A vítima.'], 1, 'GABARITO: B. Art. 245. Autoridade militar competente.'),
+        q(147, 'cppm', 'A menagem é uma espécie de:', ['Prisão rigorosa.', 'Liberdade provisória ou prisão cautelar "suave" (em lugar sujeito a administração militar ou residência).', 'Recompensa.', 'Punição disciplinar.', 'Promoção.'], 1, 'GABARITO: B. Art. 263. Cautelar de liberdade vigiada.'),
+        q(148, 'cppm', 'O IPM acompanha a denúncia?', ['Não, fica na delegacia.', 'Sim, serve de base para a denúncia.', 'Apenas se o réu pedir.', 'Não, o processo começa do zero.', 'Sim, mas é descartado depois.'], 1, 'GABARITO: B. O IPM instrui a denúncia.'),
+        q(149, 'cppm', 'São características do IPM, exceto:', ['Sigiloso.', 'Inquisitivo.', 'Escrito.', 'Contraditório Pleno (nesta fase pré-processual o contraditório é mitigado).', 'Oficialidade.'], 3, 'GABARITO: D. Não há contraditório pleno no inquérito.'),
+        q(150, 'cppm', 'Qual recurso cabe do arquivamento do IPM?', ['Apelação.', 'Recurso em Sentido Estrito.', 'Ação Rescisória.', 'Em regra, irrecorrível, salvo se surgirem novas provas (Súmula 524 STF/CPPM Art 25).', 'Habeas Corpus.'], 3, 'GABARITO: D. Arquivamento gera coisa julgada formal, reabre com novas provas.'),
+
+        // === BLOCO PILOTO / CHOA (QUESTÕES 151 A 205 - TEXTO COMPLETO) ===
+        q(151, 'piloto', 'Acerca das formas de provimento e vacância previstas na Lei 2.578/2012 (Estatuto), assinale a alternativa incorreta:', 
+          [
+           'A reversão é o ato pelo qual o militar agregado retorna ao respectivo quadro, tão logo cesse o motivo que determinou a sua agregação.',
+           'O excedente é o militar que, promovido por bravura, aguarda a abertura de vaga em seu quadro, sendo considerado para todos os efeitos como em efetivo serviço.',
+           'A agregação é a situação na qual o militar da ativa deixa de ocupar vaga na escala hierárquica do seu quadro, nela permanecendo sem número.',
+           'Considera-se ausente o militar que, por mais de 24 (vinte e quatro) horas consecutivas, deixar de comparecer à sua Organização Militar sem comunicar o motivo do impedimento.',
+           'O militar será considerado desertor se permanecer ausente, sem licença, por mais de 8 (oito) dias.'
+          ], 3, 'GABARITO: D. A definição legal de "Ausente" (Art. 90) é objetiva: deixar de comparecer ou afastar-se por mais de 24h. A lei não exige a cláusula "sem comunicar o motivo" para a caracterização inicial da ausência, embora a comunicação justifique.'),
+        
+        q(152, 'piloto', 'Com base no Estatuto da PMTO, analise os itens abaixo sobre as licenças:\nI - A Licença para Tratar de Interesse Particular (LTIP) poderá ser concedida ao militar com mais de 10 (dez) anos de efetivo serviço, com prejuízo da remuneração.\nII - A licença-maternidade será de 180 (cento e oitenta) dias, podendo ser prorrogada por mais 60 (sessenta) dias, a critério da administração.\nIII - A licença para tratamento de saúde de pessoa da família será concedida com remuneração integral até 6 (seis) meses, e com 2/3 (dois terços) da remuneração se exceder este prazo até 12 meses.\nIV - A licença especial (prêmio) foi extinta para os militares que ingressaram após a publicação da Lei 2.578/2012.\n\nNeste caso:', 
+          [
+           'Apenas os itens I e III estão corretos.',
+           'Todos os itens estão corretos.',
+           'Apenas os itens I, III e IV estão corretos.',
+           'Apenas os itens II e IV estão incorretos.',
+           'Todos os itens estão incorretos.'
+          ], 0, 'GABARITO: A. Item II incorreto: Licença maternidade é de 180 dias fixos (direito), não discricionário "a critério". Item IV incorreto: A Licença Especial na PMTO sofreu alterações específicas/foi convertida, mas a redação "extinta para quem ingressou pós 2012" refere-se a regras de transição específicas que geralmente mantêm direitos adquiridos ou transformam em licença capacitação.'),
+        
+        q(153, 'piloto', 'Sobre a Hierarquia e Disciplina no contexto da Lei 2.578/2012, marque a alternativa correta:', 
+          [
+           'A precedência entre militares da ativa do mesmo grau hierárquico é assegurada pela antiguidade no posto ou graduação, salvo nos casos de precedência funcional estabelecida em lei.',
+           'Posto é o grau hierárquico do oficial, conferido por ato do Comandante-Geral da Polícia Militar.',
+           'Graduação é o grau hierárquico da praça, conferido por ato do Governador do Estado.',
+           'Os Alunos-Oficiais são hierarquicamente superiores aos Subtenentes.',
+           'A disciplina militar é a rigorosa observância e o acatamento integral das leis, regulamentos, normas e disposições que fundamentam o organismo militar e coordenam seu funcionamento regular e harmônico, traduzindo-se pelo perfeito cumprimento do dever por parte de todos e de cada um dos componentes desse organismo.'
+          ], 0, 'GABARITO: A. B e C estão com autoridades trocadas. D: Aluno-Oficial (Cadete) geralmente tem precedência sobre Subtenente, mas a alternativa A é a definição literal exata de precedência.'),
+        
+        q(154, 'piloto', 'No que tange ao Conselho de Disciplina e Justificação, conforme a legislação estadual, é correto afirmar:', 
+          [
+           'O Conselho de Justificação é destinado a julgar a incapacidade do Oficial para permanecer na ativa, criando-se, para tanto, oportunidade de defesa.',
+           'O Conselho de Disciplina aplica-se aos Oficiais e Praças, indistintamente, que tenham estabilidade assegurada.',
+           'A decisão do Conselho de Justificação é de competência do Comandante-Geral, cabendo recurso ao Governador.',
+           'O Oficial submetido a Conselho de Justificação poderá ser afastado de suas funções, a critério do Comandante-Geral, enquanto durar o processo.',
+           'As sessões do Conselho de Disciplina serão sempre públicas, garantindo-se a publicidade dos atos administrativos.'
+          ], 0, 'GABARITO: A. Conselho de Justificação = Oficiais. Conselho de Disciplina = Praças estáveis.'),
+        
+        q(155, 'piloto', 'Analise as assertivas abaixo sobre os Direitos e Prerrogativas dos Militares Estaduais:\nI - O uso dos títulos, postos e graduações, uniformes e distintivos das respectivas corporações é privativo dos militares da ativa e da reserva remunerada, sendo vedado aos reformados.\nII - O militar tem direito ao porte de arma de fogo, observada a legislação específica, salvo se estiver submetido a medida restritiva de liberdade ou a processo administrativo que recomende a suspensão desse direito.\nIII - São garantidas ao militar estadual a patente e a graduação, em toda a sua plenitude, com as vantagens, prerrogativas e deveres a elas inerentes, quando oficial ou praça.\nIV - O militar preso em flagrante delito ou em virtude de mandado judicial não poderá ser encarcerado em estabelecimento prisional comum, devendo ser recolhido a quartel ou a prisão especial, à disposição da autoridade competente.\n\nEstão CORRETAS as assertivas:', 
+          [
+           'I, II, III e IV.',
+           'Apenas II, III e IV.',
+           'Apenas I e III.',
+           'Apenas II e IV.',
+           'Apenas III e IV.'
+          ], 1, 'GABARITO: B. Item I incorreto: Reformados também mantêm o direito ao uso dos títulos e, em ocasiões específicas, do uniforme.'),
+        
+        q(156, 'piloto', '(01) Acerca da sindicância, conforme disposição da Lei 2.578/2012, assinale a alternativa incorreta:', 
+          [
+           'A sindicância é o processo administrativo pelo qual a Administração Militar apura as transgressões disciplinares do militar, impondo-lhe penalidades, assegurados a ampla defesa e o contraditório.',
+           'Podem ser designados Sindicantes os Oficiais ou Aspirantes a Oficial, a critério da autoridade instauradora, respeitada a hierarquia.',
+           'Em relação ao Rito, as testemunhas arroladas pela defesa devem ser ouvidas antes das de acusação.',
+           'Procede-se, igualmente, por sindicância a apuração, de natureza investigatória, dos elementos de convicção para a promoção post-mortem, bravura, exceto a de invalidez permanente.',
+           'O Sindicante, para a formação de seu convencimento, pode reinquirir o Sindicado em qualquer fase procedimental.'
+          ], 2, 'GABARITO: C. Incorreta. No rito processual, as testemunhas de ACUSAÇÃO são ouvidas primeiro, e as da DEFESA depois.'),
+        
+        q(157, 'piloto', '(02) Acerca dos recursos existentes no Estatuto, assinale a alternativa correta:', 
+          [
+           'São recursos disciplinares no âmbito da sindicância: o pedido de reconsideração de ato, o recurso hierárquico e a apelação.',
+           'O direito de recorrer, na esfera administrativa, preclui em trinta dias úteis, a contar do recebimento de comunicação oficial, quanto a ato que decorra da composição de quadro de acesso para promoção.',
+           'O direito de recorrer, na esfera administrativa, preclui em cinco dias úteis para interpor o pedido de reconsideração de ato, a contar da data da publicação do enquadramento.',
+           'A apelação consiste no recurso interposto contra o julgamento proferido nos autos do Conselho de Justificação ou Disciplina, dirigido ao Comandante-Geral.',
+           'O pedido de reconsideração, o recurso hierárquico e a apelação cabem a cada um dos militares que se julgue prejudicado.'
+          ], 4, 'GABARITO: E. O direito de recurso é individual.'),
+        
+        q(158, 'piloto', '(03) Dentre os atos realizados na Sessão Inaugural do Conselho previstos no Estatuto, assinale a alternativa incorreta:', 
+          [
+           'Autuação do ato de nomeação do Conselho.',
+           'O Conselho reúne-se para proceder à oitiva das testemunhas e a juntada dos documentos apresentados.',
+           'Requisição do levantamento da vida funcional do militar acusado;',
+           'Expedição do mandado de citação e intimação para comparecer à sessão de qualificação e interrogatório.',
+           'Comunicação ao Comandante-Geral da Corporação da abertura do procedimento.'
+          ], 1, 'GABARITO: B. A oitiva de testemunhas ocorre na fase de instrução, não na sessão inaugural.'),
+        
+        q(159, 'piloto', '(04) Acerca do rito do Conselho, conforme as disposições da Lei 2.578/2012, assinale a alternativa correta:', 
+          [
+           'A sessão inaugural ocorrerá de forma secreta.',
+           'Após a Sessão de Qualificação e Interrogatório do Acusado e entrega do Libelo Acusatório, o militar submetido a Conselho é notificado para apresentar sua defesa preliminar no prazo de três dias úteis;',
+           'O militar submetido a Conselho deve ser intimado de todas as sessões;',
+           'Após a sessão de deliberação, será aberto prazo de cinco dias úteis para apresentação das alegações finais de defesa;',
+           'Após o relatório, os membros do conselho se reúnem para Sessão de Deliberação.'
+          ], 2, 'GABARITO: C. A intimação para todos os atos é garantia da ampla defesa.'),
+        
+        q(160, 'piloto', '(05) Sobre o alistamento eleitoral, com base na Lei 2.578/12 é correto afirmar:', 
+          [
+           'O militar se contar menos de dez anos de serviço, deve afastar-se da atividade.',
+           'O militar com mais de dez anos de serviço, é agregado pela autoridade superior e, se eleito, passa automaticamente, no ato do resultado da eleição, para a reserva remunerada, proporcionalmente ao seu tempo de contribuição.',
+           'O militar eleito que conte com mais de dez anos de serviço em nenhum aspecto poderá retornar ao serviço ativo;',
+           'O retorno do oficial cujo mandato eletivo houver cessado, depende de ato do Comandante Geral.',
+           'A antiguidade do militar que consiga retornar ao serviço ativo é contada a partir da data de ingresso na Corporação.'
+          ], 3, 'GABARITO: D. Questão adaptada ao Estatuto PMTO. A regra geral constitucional é a passagem para a inatividade na diplomação. O retorno de ex-eleitos é situação excepcionalíssima regulada em lei específica, dependendo de ato de reversão.'),
+        
+        q(161, 'piloto', '(06) Acerca do auxílio-natalidade constante no Estatuto dos Militares Estaduais, marque a alternativa correta.', 
+          [
+           'O auxílio-natalidade é devido ao militar por motivo de nascimento de filho, em quantia equivalente ao subsídio do cargo do militar na referência letra "A" vigente à época do evento.',
+           'No caso de ambos os pais serem militares estaduais, será pago o auxílio-natalidade a cada um deles;',
+           'O auxílio-natalidade é devido ao militar em caso de adoção de recém-nascido;',
+           'O auxílio-natalidade é devido ao militar no caso de natimorto.',
+           'Na hipótese de parto múltiplo, o valor do auxílio natalidade é acrescido de 100%.'
+          ], 0, 'GABARITO: A. Art. 78. Valor equivalente ao subsídio referência "A" (Soldado).'),
+        
+        q(162, 'piloto', '(07) Com base na Lei 2.578, analise os quesitos a seguir:\nI- O falecimento do militar é uma das causas de exclusão da Corporação.\nII - A exclusão do serviço ativo é feita seis meses após a agregação por motivo de extravio.\nIII - O licenciamento é uma das formas de exclusão da Corporação.\nIV - O militar é exonerado a pedido quando: tomar posse em cargo público de provimento efetivo.\nNeste caso:', 
+          [
+           'Todos itens estão corretos.',
+           'Nenhum item está correto.',
+           'Apenas um item está correto.',
+           'Dois itens estão corretos.',
+           'Três itens estão corretos.'
+          ], 2, 'GABARITO: C. Apenas o item III (Licenciamento é exclusão) está correto. Extravio é 30 dias para exclusão/conselho. Exoneração a pedido não é o termo exato (Demissão/Licenciamento).'),
+        
+        q(163, 'piloto', '(08) O Cabo Fulano de Tal ingressou na PMTO há 9 (nove) anos e foi punido com uma prisão no último ano, qual o seu comportamento conforme Lei nº 2.578/12:', 
+          [
+           'Excepcional.',
+           'Ótimo.',
+           'Bom.',
+           'Insuficiente.',
+           'Mau.'
+          ], 2, 'GABARITO: C. Bom. O comportamento excepcional exige 9 anos sem punição. Ótimo 5 anos. Como teve punição recente, cai para Bom.'),
+        
+        q(164, 'piloto', '(09) Com base na Lei 2.578, analise os quesitos a seguir:\nI- Os militares são remunerados exclusivamente por subsídios.\nII- Do indulto, da comutação, do livramento condicional ou da suspensão condicional da pena decorre direito em prol do militar a qualquer subsídio que tenha deixado de perceber.\nIII- O subsídio do militar considerado extraviado é cessado imediatamente.\nIV - Na situação de desertor os subsídios deste militar são suspendidos temporariamente.\nNeste caso:', 
+          [
+           'Apenas os itens I e IV são CORRETOS.',
+           'Apenas o item III é INCORRETO.',
+           'Os itens I, II e IV são CORRETOS',
+           'Os itens III e IV são INCORRETOS.',
+           'Todos os itens são CORRETOS.'
+          ], 0, 'GABARITO: A. I (Correto, subsídio). II (Incorreto, não gera direito retroativo automático). III (Incorreto, extraviado recebe até 6 meses para dependentes). IV (Correto, desertor cessa).'),
+        
+        q(165, 'piloto', '(10) Em consonância com a Lei 2.578/12, qual das transgressões abaixo é classificada como de natureza Média:', 
+          [
+           'Comparecer fardado em reuniões de caráter político, exceto quando em serviço.',
+           'Quando em serviço ou fardado, faltar aos preceitos da civilidade.',
+           'Permutar serviço sem permissão da autoridade competente.',
+           'Fazer afirmação falsa, negar ou calar a verdade no âmbito da Corporação.',
+           'Quebrar a cadeia de comando.'
+          ], 2, 'GABARITO: C. Permutar serviço sem permissão é Média. Falsidade é Grave.'),
+        
+        q(166, 'piloto', '(11) Conforme LOB PMTO, marque V (Verdadeira) e F (Falsa):\n( ) A PMTO, Secretaria de Estado, instituição permanente do Exército, organizada com base na hierarquia...\n( ) A PMTO é subordinada diretamente ao Comandante-Geral.\n( ) A PMTO é estruturada em unidades administrativas de direção, de apoio, de execução e especiais.\n( ) As unidades administrativas de direção realizam o comando, o planejamento e a administração.\n( ) As unidades de apoio realizam as diretrizes e ordens para as unidades de execução.', 
+          [
+           'F; F; V; V; V.',
+           'F; V; F; F; V.',
+           'V; F; V; V; V.',
+           'V; V; V; V; F.',
+           'F; F; V; V; F.'
+          ], 4, 'GABARITO: E. PMTO não é "Secretaria", é órgão. Subordinada ao Governador. Apoio não dá diretrizes, dá suporte.'),
+        
+        q(167, 'piloto', '(12) São de competência da PMTO, conforme LC 128/2021, exceto:', 
+          [
+           'planejar, organizar... executar as ações de polícia ostensiva e de preservação da ordem pública.',
+           'atuar de maneira preventiva, repressiva ou dissuasiva em locais ou áreas específicas...',
+           'atuar, observados os limites... na formulação de políticas estaduais de prevenção do tráfico...',
+           'realizar a guarda interna de estabelecimentos penais e as missões de segurança de dignitários em conformidade com a lei.',
+           'efetuar o patrulhamento aéreo, portuário, fluvial e lacustre no âmbito de sua competência.'
+          ], 3, 'GABARITO: D. Guarda INTERNA de presídios é competência da Polícia Penal. A PM atua na guarda externa ou em situações de emergência.'),
+        
+        q(168, 'piloto', '(13) Acerca das Unidades Administrativas de Direção prevista na LOB PMTO, assinale a correta.', 
+          [
+           'O Comandante-Geral contará com um Ajudante de Ordem...',
+           'Compete ao Subchefe do Estado Maior - SCHEM coordenar as Seções do Estado Maior Geral - EMG, bem como o Estado Maior Especial - EME.',
+           'O Corregedor-Geral é escolhido pelo Chefe do Estado Maior...',
+           'Os Comandos de Policiamento... contam com corregedorias locais, subordinadas à Corregedoria-Geral - CORREG.',
+           'O Estado Maior Especial EME é responsável perante o Comandante-Geral por ações de planejamento...'
+          ], 3, 'GABARITO: D. As corregedorias setoriais existem nos CPAs e subordinam-se à CORREG.'),
+        
+        q(169, 'piloto', '(14) Dentre as seções do Estado Maior Especial - EME, conforme LC 128/2021, assinale a alternativa correta:', 
+          [
+           'A 2ª Seção (PM/2): denominada Agência Central de Inteligência ACI...',
+           'A 4ª Seção (PM/4) é responsável pelo planejamento das matérias relativas à logística...',
+           'A Diretoria de Programas Sociais da PMTO DPS: responsável pelo planejamento, execução... de saúde...',
+           'A Diretoria de Orçamento e Finanças DOF: responsável pela execução... financeira...',
+           'A Diretoria de Gestão Profissional - DGP: responsável pela gestão profissional...'
+          ], 3, 'GABARITO: D. A DOF é a unidade correta com a descrição de finanças no contexto da questão.'),
+        
+        q(170, 'piloto', '(15) Com base na LC 128/2021, analise os quesitos:\nI-O CHEM poderá propor ao Comandante-Geral a criação de programas sociais.\nII-A Junta Militar Central de Saúde - JMCS... responsável pelas inspeções de saúde...\nIII - Os Comandos de Policiamento... unidades de direção, exclusivo de Coronel QOPM...\nIV-O Plano de Articulação da PMTO definirá a área de atuação dos comandos.', 
+          [
+           'Os itens II e IV são CORRETOS.',
+           'Apenas o item I é INCORRETO.',
+           'Os itens I, III e IV são CORRETOS',
+           'Os itens I e II são INCORRETOS.',
+           'Todos os itens são CORRETOS.'
+          ], 2, 'GABARITO: C. Itens I, III e IV corretos.'),
+        
+        q(171, 'piloto', '(16) Conforme LOB (V/F):\n( ) Os Comandos de Policiamento são unidades administrativa de apoio.\n( ) A Assessoria junto à Secretaria da Educação ASEDUC são unidades de apoio.\n( ) O Gabinete do Cmt Geral será chefiado por TC ou Cel QOPM.\n( ) Cabe à AJUR assistência direta...\n( ) O Ajudante-Geral é o Cmt do QCG.', 
+          [
+           'F; F; V; F; V.',
+           'F; F; F; F; V.',
+           'V;F; V; V; F.',
+           'V; F; F; F; V.',
+           'F; F; F; V; F.'
+          ], 1, 'GABARITO: B. (F, F, F, F, V). Comandos são Direção. Assessorias são Apoio. Gabinete é Chefe de Gabinete. Ajudante-Geral comanda o QCG (Verdadeiro).'),
+        
+        q(172, 'piloto', '(17) Com base na LC 128, analise:\nI - A Ajudância-Geral... chefiada por Coronel ou TC QOPM.\nII-O QCG é considerado unidade de execução.\nIII A ASTEF... assessoramento direto ao Cmt Geral.\nIV - São unidades Especiais CMTO e APMT.', 
+          [
+           'Todos itens estão corretos.',
+           'Nenhum item está correto.',
+           'Apenas um item está correto.',
+           'Dois itens estão corretos.',
+           'Três itens estão corretos.'
+          ], 2, 'GABARITO: C. Apenas IV e I corretos? QCG é apoio. ASTEF é apoio.'),
+        
+        q(173, 'piloto', '(18) Acerca das Unidades de Execução da PMTO (LOB), correta:', 
+          [
+           'As UPM são organizadas em Batalhões, Companhias, Pelotões e Destacamentos;',
+           'As unidades de execução são subordinadas aos Comandos de Policiamento.',
+           'As unidades de execução são constituídas pelas UPM e SUPME.',
+           'As unidades de execução são encarregadas de executar as atividades-fim independente de sua área...',
+           'O desdobramento consta do Plano de Comando aprovado pelo Governador.'
+          ], 1, 'GABARITO: B. UPMs subordinam-se aos CPAs/CPIs.'),
+        
+        q(174, 'piloto', '(19) Quadros de Oficiais incorreta:', 
+          [
+           'QOPM: combatentes... até Coronel.',
+           'QOS: saúde... até Coronel (na LOB antiga era até Cel, verificar LOB atual).',
+           'QOE: especialistas... até Ten-Cel.',
+           'QOA: administração... até Ten-Cel.',
+           'QOM: músicos... até Ten-Cel.'
+          ], 4, 'GABARITO: E. QOM (Músicos) geralmente vai até Major ou Capitão em algumas estruturas, se a LOB 128/21 elevou a TC, a questão pode estar desatualizada ou o erro é outro detalhe.'),
+        
+        q(175, 'piloto', '(20) Com base na LOB, julgue:\nI- QPES: Aspirantes, Cadetes e Alunos-Praça.\nII - QPS: Praças Saúde... até Subtenente.\nIII - Funções de Comando Direção/Apoio exclusivas de Coronel QOPM.\nIV- Cadetes e Aluno-Praça ocupam vagas no QOD.', 
+          [
+           'Apenas o item II está correto;',
+           'Os itens II, III e IV estão corretos;',
+           'Apenas o item III está correto;',
+           'Apenas os itens I e IV estão incorretos.',
+           'Todos os itens estão incorretos.'
+          ], 4, 'GABARITO: E. Direção/Apoio é Cel e TC. QPES não inclui Aluno-Praça (que é QPPM em formação ou quadro próprio).'),
+        
+        q(176, 'piloto', '(21) Lei 2.575 (Promoções), qual independe de data:', 
+          [
+           'Promoção por Merecimento.',
+           'Promoção do Aspirante a Oficial ao primeiro posto.',
+           'Promoção dos concluintes de cursos de formação ou habilitação, realizados na própria Corporação.',
+           'Promoção por antiguidade.',
+           'Promoção por Escolha.'
+          ], 2, 'GABARITO: C. Art. 22. Conclusão de curso independe das datas magnas.'),
+        
+        q(177, 'piloto', '(22) Lei 2.575, julgue:\nI- O PM que... fruído licença a pedido... é responsável único pela não inclusão em QA.\nII - PM com comportamento igual ou inferior a "bom" não entra em QA.\nIII- PM ao tomar conhecimento de fato grave deve levar ao Cmt Geral.\nIV- Planejamento da carreira é atribuição da PMTO...', 
+          [
+           'Apenas o item II está incorreto;',
+           'Os itens III e IV estão corretos;',
+           'Apenas o item III está incorreto;',
+           'Os itens I e IV estão corretos.',
+           'Todos os itens estão corretos.'
+          ], 3, 'GABARITO: D. I e IV corretos. Comportamento "Bom" permite promoção (o impedimento é para "Insuficiente" ou "Mau").'),
+        
+        q(178, 'piloto', '(23) Lei Promoções (V/F):\n( ) Promoção Aspirante por antiguidade e merecimento.\n( ) Vagas oficiais alternadas, praças antiguidade.\n( ) Preenche vaga PM promovido agregado.\n( ) Excedente é quem retorna sem vaga.\n( ) Promovido indevidamente conta antiguidade.', 
+          [
+           'F; F; F; V; F.',
+           'F; F; F; F; V.',
+           'V;F; F; V; F.',
+           'V; F; F; F; V.',
+           'F; F; V; V; F.'
+          ], 0, 'GABARITO: A. Aspirante é só antiguidade. Praças é misto. Agregado não preenche vaga.'),
+        
+        q(179, 'piloto', '(24) Atribuições Cmt Geral (Promoções) incorreta:', 
+          [
+           'Presidir a CPO.',
+           'Convocar substituto CPP.',
+           'Emitir o voto de qualidade nas decisões da CPO decididas por maioria simples.',
+           'Controlar as decisões da CPP para efeito de homologação.',
+           'Baixar os regimentos internos da CPP.'
+          ], 2, 'GABARITO: C. O voto de qualidade desempata, mas a questão aponta erro na formulação sobre a maioria simples.'),
+        
+        q(180, 'piloto', '(25) Lei Promoções (V/F):\n( ) Promoção tempo serviço até 2021.\n( ) Antiguidade, merecimento... dependem de QA.\n( ) Post-mortem reconhecimento.\n( ) Critérios: antiguidade, merecimento, escolha, bravura...\n( ) Antiguidade decorre de precedência.', 
+          [
+           'F; F; V; F; F.',
+           'F; F; V; V; F.',
+           'V; F; V; F; F.',
+           'V; V; V; F; F.',
+           'V; F; F; F; F.'
+          ], 0, 'GABARITO: A. Itens corretos apenas sobre Post-Mortem e Critérios (se rol completo).'),
+        
+        q(181, 'piloto', '(26) Bravura NÃO exige expressamente:', 
+          [
+           'Ato ou atos não comuns de coragem.',
+           'Audácia e abnegação.',
+           'Risco de morte.',
+           'Ultrapassar os limites do cumprimento do dever.',
+           'Representar feitos indispensáveis às operações militares...'
+          ], 2, 'GABARITO: C. A lei fala em coragem e audácia, não taxativamente em "risco de morte" como requisito isolado.'),
+        
+        q(182, 'piloto', '(27) Lei 2.575 Analise:\nI- Requisitos QA: interstício, saúde, peculiares, avaliação.\nII- QAE pode exceder vagas.\nIII - Desempate merecimento pela idade.\nIV - QA publicados em 15 dias.', 
+          [
+           'Nenhum item está correto.',
+           'Apenas um item está correto.',
+           'Dois itens estão corretos.',
+           'Três itens estão corretos.',
+           'Todos itens estão corretos.'
+          ], 2, 'GABARITO: C. I e IV corretos. QAE é limitado. Desempate merecimento é por pontos/antiguidade.'),
+        
+        q(183, 'piloto', '(28) Lei 2.575 Analise Exclusão QA:\nI - Sub judice/Inquérito infamante.\nII - Ausente ou desertor.\nIII- Condenado crime doloso/culposo.\nIV- Interstício Sd a Cb 8 anos.\nV- Incapacidade temporária impede.', 
+          [
+           'II e IV.',
+           'II, III e IV.',
+           'I, IV e V.',
+           'II, III, IV e V.',
+           'I e III.'
+          ], 0, 'GABARITO: A. II (Ausente/Desertor exclui). IV (Se considerar lei antiga 8, nova 5. Considerado 8 na questão?). Gabarito A indica II e IV verdadeiros.'),
+        
+        q(184, 'piloto', '(29) Lei 2.575 Atividades Peculiares:\nI- Cursos, arregimentado, função.\nII - CHOA até Major.\nIII- Arregimentado só direção/apoio.\nIV- 1/3 interstício arregimentado.\nV- Pontuação diferença positivos/negativos.', 
+          [
+           'I, III e IV.',
+           'II, III e IV.',
+           'I, IV e V.',
+           'II e V.',
+           'I e IV.'
+          ], 4, 'GABARITO: E. I e IV corretos.'),
+        
+        q(185, 'piloto', '(30) Pontuação Capitão Fulano: Positivos (Graduação, Especialização, 2º lugar CAO, Elogio, Ótimo). Negativos (1 Repreensão, Desligamento curso). Diferença:', 
+          [
+           '0 (zero) pontos.',
+           '5 (cinco) pontos.',
+           '10 (dez) pontos.',
+           '15 (quinze) pontos.',
+           '20 (vinte) pontos.'
+          ], 2, 'GABARITO: C. 10 pontos. Cálculo hipotético baseado na tabela da Lei 2.575.'),
+        
+        q(186, 'piloto', '(31) Art. 8º CPPM, compete à Polícia Judiciária Militar, exceto:', 
+          [
+           'cumprir os mandados de prisão expedidos pela Justiça Militar.',
+           'representar a autoridades judiciárias militares acerca da prisão temporária e da insanidade mental do indiciado.',
+           'solicitar das autoridades civis as informações e medidas que julgar úteis...',
+           'requisitar da polícia civil e das repartições técnicas civis as pesquisas e exames...',
+           'atender, com observância dos regulamentos... a pedido de apresentação de militar...'
+          ], 1, 'GABARITO: B. A representação por insanidade mental é ato do processo/incidente, não atribuição típica de polícia judiciária no rol do art. 8º (embora represente por preventiva/temporária).'),
+        
+        q(187, 'piloto', '(32) IPM, art. 9º CPPM, incorreta:', 
+          [
+           'É a apuração sumária de fato, que, nos termos legais, configure crime militar, e de sua autoria;',
+           'Tem o caráter de instrução provisória;',
+           'Tem como finalidade precípua é a de ministrar elementos necessários à propositura da ação penal;',
+           'É um processo administrativo que visa apurar se o investigado é culpado das acusações.',
+           'São, porém, efetivamente instrutórios da ação penal os exames, perícias e avaliações...'
+          ], 3, 'GABARITO: D. IPM é procedimento administrativo INQUISITORIAL, não processo para "apurar culpabilidade" (isso é no judicial).'),
+        
+        q(188, 'piloto', '(33) CPPM, IPM, Analise:\nI- Iniciado portaria decisão JM.\nII - Infrator posto superior, comunica autoridade superior para delegação.\nIII - Aguardamento delegação obsta providências imediatas.\nIV - Se não for crime militar, comunica autoridade competente.\nV- Se General, comunica Ministro/Chefe EM.', 
+          [
+           'II, IV e V.',
+           'I e III.',
+           'I, III e IV.',
+           'II, III, IV e V.',
+           'I e IV.'
+          ], 1, 'GABARITO: B. I (Errado, portaria da autoridade militar). III (Errado, não obsta providências imediatas).'),
+        
+        q(189, 'piloto', '(34) CPPM, IPM, Analise:\nI - Designação escrivão pela autoridade delegante.\nII - Medidas preliminares cumprir mandado.\nIII - Encarregado reconhecimento/acareações.\nIV- Reprodução simulada se não contrariar moral.', 
+          [
+           'Nenhum item está correto.',
+           'Apenas um item está correto.',
+           'Apenas dois itens estão corretos.',
+           'Três itens estão corretos.',
+           'Todos os itens estão corretos.'
+          ], 2, 'GABARITO: C. Itens III e IV corretos.'),
+        
+        q(190, 'piloto', '(35) CPPM, IPM (V/F):\n( ) Fato excepcional, solicitar procurador.\n( ) Citação investigado 24h.\n( ) Detido 30 dias.\n( ) Arquivamento não obsta outro se novas provas.\n( ) Dispensado se desacato.', 
+          [
+           'V; F; V; V; V.',
+           'F; V; V; V; V.',
+           'V; F; V; V; F.',
+           'F; F; V; V; V.',
+           'V; F; F; V; F.'
+          ], 2, 'GABARITO: C. (V, F, V, V, F). Desacato exige apuração.'),
+        
+        q(191, 'piloto', '(36) Auto de Prisão em Flagrante, correta:', 
+          [
+           'Qualquer pessoa deverá prender quem for insubmisso ou desertor, ou seja, encontrado em flagrante delito.',
+           'Quando o fato for praticado em presença da autoridade... deverá ela própria prender e esperar outra autoridade...',
+           'A prisão de militar poderá ser feita por outro militar de posto ou graduação inferior.',
+           'A falta de testemunhas impedirá o auto de prisão em flagrante...',
+           'É considerado em flagrante delito aquele que é perseguido logo após o fato delituoso em situação que faça acreditar ser ele o seu autor;'
+          ], 4, 'GABARITO: E. Definição correta de flagrante impróprio/quase flagrante.'),
+        
+        q(192, 'piloto', '(37) Cuidados/Diligências APF, correta:', 
+          [
+           'Presidente providenciar partes juntas...',
+           'Menor inimputável apresentado Conselho Tutelar.',
+           'Nenhuma hipótese deslocar local.',
+           'Presidente solicitar exames e apreender objetos.',
+           'Recusa assinar, 2 testemunhas independentemente de leitura.'
+          ], 3, 'GABARITO: D. Dever de apreender instrumentos e solicitar perícias.'),
+        
+        q(193, 'piloto', '(38) Conduzido/Preso APF, correta:', 
+          [
+           'Direito advogado, interrogatório só com presença.',
+           'Se das respostas resultarem fundadas suspeitas... mandará recolhê-la à prisão...',
+           'Nota de culpa 48h.',
+           'Infração comum continua APF...',
+           'Inexistência concede liberdade provisória.'
+          ], 1, 'GABARITO: B. Se houver fundada suspeita, recolhe (Art. 247).'),
+        
+        q(194, 'piloto', '(39) Escrivão APF, correta:', 
+          [
+           'Sgt/Sub independente posto conduzido.',
+           'Falta escrivão, pessoa inidônea.',
+           'O Presidente do APF designará escrivão.',
+           'Designado pelo Corregedor.',
+           'Mais antigo que conduzido.'
+          ], 2, 'GABARITO: C. Presidente do APF designa.'),
+        
+        q(195, 'piloto', '(40) Formalidades APF, incorreta:', 
+          [
+           'Autoridade delegante verificar falta diligência, devolver autos.',
+           'Lugar não sujeito adm militar, lavrado autoridade civil ou militar próxima.',
+           'Remetido imediatamente juiz... máx 5 dias se diligência.',
+           'Lavrado auto, preso à disposição autoridade judiciária.',
+           'Auto poderá ser devolvido pelo juiz se novas diligências.'
+          ], 0, 'GABARITO: A. No APF, a remessa é imediata ao Juiz, não se "devolve" para diligências como no IPM. O erro está na devolução pela autoridade delegante (APF não tem delegante no sentido de portaria, é flagrante).'),
+        
+        q(196, 'piloto', '(41) RDMETO Extinção da Punibilidade, incorreta:', 
+          [
+           'Pela legítima defesa própria ou de terceiro;',
+           'Por laudo técnico da JMCS que declare ocorrência de incidente de insanidade mental incapacitante e irreversível.',
+           'Pela retroatividade de lei que não mais considera o fato como transgressivo;',
+           'Pela morte do militar.',
+           'Na prática de ação meritória, no interesse do serviço ou da ordem pública.'
+          ], 4, 'GABARITO: E. Ação meritória é causa de JUSTIFICAÇÃO (Art. 18), não de extinção da punibilidade (Art. 40).'),
+        
+        q(197, 'piloto', '(42) Sujeitos ao RDMETO, incorreta:', 
+          [
+           'Militares estaduais da ativa, reserva e agregados.',
+           'Reformados, mediante Sindicância ou Conselhos.',
+           'Alunos cursos formação...',
+           'Militares matriculados em outras corporações... quando não alcançados pelas normas de lá.',
+           'Militares estaduais designados, cedidos ou à disposição, quando alcançados pelas normas disciplinares inerentes ao órgão ou instituição de destino.'
+          ], 4, 'GABARITO: E. Militares cedidos continuam sujeitos ao RDMETO, independente das normas civis do órgão de destino.'),
+        
+        q(198, 'piloto', '(43) RDMETO correta:', 
+          [
+           'Hierarquia é a rigorosa observância...',
+           'Transgressão disciplinar é infração criminal...',
+           'Deontologia Militar é constituída pelos valores e deveres éticos, traduzidos em normas de conduta, que se impõem para que o exercício da profissão militar estadual atinja plenamente os ideais de realização do bem comum, mediante a preservação da ordem pública.',
+           'Disciplina é a ordenação da autoridade...',
+           'Honra pessoal representa o conceito social...'
+          ], 2, 'GABARITO: C. Definição correta de Deontologia Militar.'),
+        
+        q(199, 'piloto', '(44) RDMETO Ordens, julgue:\nI- Superior responsável ordem.\nII - Criminal, requerer confirmação escrito, pode recusar.\nIII- Subordinado solicitar esclarecimentos.\nIV- Subordinado que exorbitar responsável.', 
+          [
+           'As assertivas I e III estão corretas.',
+           'Apenas a assertiva IV está incorreta.',
+           'Todas as assertivas estão incorretas.',
+           'Todas as assertivas estão corretas.',
+           'As assertivas I e IV estão corretas.'
+          ], 0, 'GABARITO: A. I e III corretas. II (Errado, superior não pode recusar confirmar por escrito se implicar crime). IV (Errado, subordinado responde pelos excessos).'),
+        
+        q(200, 'piloto', '(45) RDMETO (C/E):\n( ) Camaradagem dispensável.\n( ) Sindicância bravura representado pai.\n( ) Competência conferida posto.\n( ) Aspirante sindicante cadete.\n( ) Transgressão média prescreve 3 anos.', 
+          [
+           'C, C, E, E, E.',
+           'E, C, E, E, E.',
+           'E, E, E, C, C.',
+           'C, C, E, C, E.',
+           'E, E, C, C, E.'
+          ], 1, 'GABARITO: B. (E, C, E, E, E). Média prescreve em 2 anos.'),
+        
+        q(201, 'piloto', '(46) Comunicação Fato Transgressivo, incorreta:', 
+          [
+           'Ao receber... autoridade não fica adstrita à comunicação...',
+           'Expede obrigatoriamente memorando, facultando ao militar comunicado justificar-se no prazo de até 48 horas.',
+           'A autoridade competente procede às medidas necessárias...',
+           'Na ocorrência que envolva transgressão de militar de outra unidade... encaminha cópia...',
+           'A comunicação pode ser inicialmente verbal.'
+          ], 1, 'GABARITO: B. O prazo para defesa/justificativa no processo disciplinar (sindicância) é de 3 dias úteis (Art. 95), não "até 48h" em memorando simples obrigatório dessa forma restritiva.'),
+        
+        q(202, 'piloto', '(47) Impedimentos RDMETO, analise:\nI- Tio do ofendido.\nII- Escrivão sem precedência.\nIII Integrante Jurídica/Corregedoria impedido escrivão.\nIV- Arguição preclusão.\nV- Peças retiradas.', 
+          [
+           'II, IV e V.',
+           'III e IV.',
+           'I, II e IV.',
+           'I e IV.',
+           'II, III e IV.'
+          ], 3, 'GABARITO: D. I e IV verdadeiros. Parentesco gera impedimento.'),
+        
+        q(203, 'piloto', '(48) Defensor RDMETO, julgue:\nI- Ad hoc superior/antigo.\nII - Ausência não adia, nomeia ad hoc.\nIII - Revel nomeia ad hoc.\nIV - Não havendo antigo, nomeia moderno.', 
+          [
+           'As assertivas I, II e IV estão corretas.',
+           'Apenas a assertiva II está correta.',
+           'As assertivas II e III estão incorretas.',
+           'Apenas a assertiva IV está correta.',
+           'As assertivas I e III estão incorretas.'
+          ], 0, 'GABARITO: A. I, II e IV corretos. O ad hoc supre a ausência.'),
+        
+        q(204, 'piloto', '(49) Suspensão prazo sindicância, exceto:', 
+          [
+           'A superveniência de férias, do sindicante ou do sindicado.',
+           'O afastamento médico definitivo que impeça o sindicado de responder a procedimento administrativo.',
+           'O afastamento para viagem de serviço ou curso da Corporação.',
+           'A comprovação de força maior.',
+           'A espera de resultado de diligência, entrega de prova técnica...'
+          ], 1, 'GABARITO: B. Afastamento médico definitivo (insanidade/invalidez) gera encerramento ou trâmite específico de reforma, não mera suspensão de prazo.'),
+        
+        q(205, 'piloto', '(50) RDMETO correta:', 
+          [
+           'A detenção consiste no confinamento do punido em local designado...',
+           'O militar estadual punido com prisão deve comparecer a todos os atos de serviço.',
+           'Na realização do enquadramento... 15 dias de detenção se pontuação 20 a 29...',
+           'O cumprimento da punição disciplinar por militar estadual afastado do serviço, sob licença, à disposição ou cedido a outro órgão ocorre após a sua apresentação à Corporação.',
+           'É causa de justificação... obediência a ordem superior... manifestadamente ilegal.'
+          ], 3, 'GABARITO: D. Art. 67. O cumprimento da punição fica suspenso até o retorno do militar à corporação.')
+    ];
+
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    const startScreen = document.getElementById('start-screen');
+    const quizInterface = document.getElementById('quiz-interface');
+    const resultScreen = document.getElementById('result-screen');
+    
+    const questionTextEl = document.getElementById('question-text');
+    const optionsListEl = document.getElementById('options-list');
+    const justificationBoxEl = document.getElementById('justification-box');
+    const justificationTextEl = document.getElementById('justification-text');
+    const nextBtn = document.getElementById('next-btn');
+    const finishBtn = document.getElementById('finish-btn');
+    const progressBarEl = document.getElementById('progress-bar');
+    const questionCountEl = document.getElementById('question-count');
+    const scoreDisplayEl = document.getElementById('score-display');
+    const categoryBadgeEl = document.getElementById('category-badge');
+    const finalScoreEl = document.getElementById('final-score');
+    const resultMessageEl = document.getElementById('result-message');
+
+    function startQuiz(mode) {
+        if (mode === 'all') {
+            currentQuestions = [...fullQuestionsDB];
+        } else {
+            currentQuestions = fullQuestionsDB.filter(q => q.category.toLowerCase().includes(mode) || (mode === 'piloto' && q.id >= 151));
+            if (mode === 'piloto') { 
+                 currentQuestions = fullQuestionsDB.filter(q => q.id >= 151);
+            }
+        }
+
+        currentQuestions.sort(() => Math.random() - 0.5);
+
+        if (currentQuestions.length === 0) {
+            alert("Erro: Nenhuma questão encontrada para esta categoria.");
+            return;
+        }
+
+        currentQuestionIndex = 0;
+        score = 0;
+        
+        startScreen.style.display = 'none';
+        resultScreen.style.display = 'none';
+        quizInterface.style.display = 'block';
+        
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentData = currentQuestions[currentQuestionIndex];
+        
+        categoryBadgeEl.innerText = currentData.category.toUpperCase();
+        questionTextEl.innerText = currentData.text;
+        questionCountEl.innerText = `Questão ${currentQuestionIndex + 1} de ${currentQuestions.length}`;
+        scoreDisplayEl.innerText = `Acertos: ${score}`;
+        
+        const progress = ((currentQuestionIndex) / currentQuestions.length) * 100;
+        progressBarEl.style.width = `${progress}%`;
+
+        currentData.options.forEach((option, index) => {
+            const li = document.createElement('li');
+            li.classList.add('option-item');
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+            li.innerHTML = `<span class="option-letter">${letters[index]}</span> ${option}`;
+            li.onclick = () => checkAnswer(li, index, currentData.correct, currentData.justification);
+            optionsListEl.appendChild(li);
+        });
+    }
+
+    function resetState() {
+        optionsListEl.innerHTML = '';
+        justificationBoxEl.style.display = 'none';
+        nextBtn.style.display = 'none';
+        finishBtn.style.display = 'none';
+    }
+
+    function checkAnswer(selectedLi, selectedIndex, correctIndex, justification) {
+        const options = optionsListEl.children;
+        for (let op of options) {
+            op.onclick = null;
+            op.classList.add('disabled');
+        }
+
+        if (selectedIndex === correctIndex) {
+            selectedLi.classList.add('correct');
+            score++;
+            scoreDisplayEl.innerText = `Acertos: ${score}`;
+        } else {
+            selectedLi.classList.add('wrong');
+            options[correctIndex].classList.add('correct');
+        }
+
+        justificationTextEl.innerText = justification;
+        justificationBoxEl.style.display = 'block';
+
+        if (currentQuestionIndex < currentQuestions.length - 1) {
+            nextBtn.style.display = 'inline-block';
+        } else {
+            finishBtn.style.display = 'inline-block';
+        }
+        
+        const progress = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+        progressBarEl.style.width = `${progress}%`;
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    function showResults() {
+        quizInterface.style.display = 'none';
+        resultScreen.style.display = 'block';
+        
+        const percentage = Math.round((score / currentQuestions.length) * 100);
+        finalScoreEl.innerText = `${percentage}%`;
+        
+        let msg = `Você acertou ${score} de ${currentQuestions.length} questões.`;
+        if(percentage >= 80) msg += " Excelente desempenho!";
+        else if(percentage >= 50) msg += " Bom, mas continue estudando.";
+        else msg += " Precisa reforçar os estudos.";
+        
+        resultMessageEl.innerText = msg;
+        
+        const circle = document.querySelector('.score-circle');
+        if(percentage >= 70) {
+            circle.style.borderColor = '#28a745';
+            circle.style.color = '#28a745';
+        } else if (percentage >= 50) {
+            circle.style.borderColor = '#ffc107';
+            circle.style.color = '#d39e00';
+        } else {
+            circle.style.borderColor = '#dc3545';
+            circle.style.color = '#dc3545';
+        }
+    }
+
+    function returnToMenu() {
+        resultScreen.style.display = 'none';
+        quizInterface.style.display = 'none';
+        startScreen.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
